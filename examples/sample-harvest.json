@@ -1,0 +1,290 @@
+{
+  "domain": "Personal Deep-Work & Focus-Block Scheduling Optimization",
+  "cycle": 1,
+  "generated_note": "Leads for human review. Confidence is a tracked belief score, not a measured probability.",
+  "hypotheses": [
+    {
+      "rank": 1,
+      "id": "H-0003",
+      "statement": "Splitting afternoon deep work into two 45-minute blocks separated by a 10-minute buffer completes more planned work than one 90-minute afternoon block on meeting-heavy days.",
+      "status": "supported",
+      "confidence": 0.742,
+      "priority_score": 0.797,
+      "priority_breakdown": {
+        "novelty": 0.9286,
+        "info_gain": 0.516,
+        "feasibility": 0.8,
+        "relevance": 1.0
+      },
+      "confidence_trail_summary": "prior 0.50; c1 0.50->0.74 [EV-0006,EV-0007,C-0003]",
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": 0.5,
+          "new": 0.742,
+          "delta": 0.242,
+          "reason": "evidence: 2 support, 0 contradict, 0 mixed; critique adjustment -0.02",
+          "evidence_ids": [
+            "EV-0006",
+            "EV-0007"
+          ],
+          "critique_ids": [
+            "C-0003"
+          ],
+          "actor": "synthesizer"
+        }
+      ],
+      "evidence_summary": {
+        "supporting": 2,
+        "contradicting": 0,
+        "mixed": 0,
+        "supporting_items": [
+          {
+            "id": "EV-0006",
+            "source": "notes/afternoon_interruptions.md",
+            "strength": 0.796,
+            "summary": "Two 45-minute afternoon blocks with a 10-minute buffer sometimes finished more of the planned work than one 90-minute afternoon block, especially on meeting-heavy days."
+          },
+          {
+            "id": "EV-0007",
+            "source": "notes/morning_focus_log.md",
+            "strength": 0.514,
+            "summary": "On weekdays when I started a 90-minute focus block before the first calendar meeting, I finished the planned deep-work task on 11 of 14 mornings."
+          }
+        ],
+        "contradicting_items": [],
+        "mixed_items": []
+      },
+      "provenance_warnings": [],
+      "key_assumptions": [
+        "Meeting-heavy days can be identified in advance from the calendar.",
+        "The buffer is not used for unrelated work."
+      ],
+      "predicted_outcome": "On meeting-heavy days, two 45-minute afternoon blocks finish more planned work than one 90-minute afternoon block.",
+      "suggested_next_test": "On meeting-heavy afternoons, alternate split blocks and single blocks and count planned work finished.",
+      "experiment_ids": [
+        "X-0003"
+      ],
+      "addresses_gap": "G-0001",
+      "parent_ids": [],
+      "domain_tags": [
+        "afternoon-focus-block",
+        "buffers"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "H-0002",
+      "statement": "Scheduling a 90-minute deep-work block in the morning, before the first calendar meeting, raises completion of the planned deep-work task compared with starting the block after standup.",
+      "status": "supported",
+      "confidence": 0.7268,
+      "priority_score": 0.7961,
+      "priority_breakdown": {
+        "novelty": 0.8889,
+        "info_gain": 0.5464,
+        "feasibility": 0.8,
+        "relevance": 1.0
+      },
+      "confidence_trail_summary": "prior 0.50; c1 0.50->0.73 [EV-0004,EV-0005,C-0002]",
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": 0.5,
+          "new": 0.7268,
+          "delta": 0.2268,
+          "reason": "evidence: 2 support, 0 contradict, 0 mixed; critique adjustment -0.02",
+          "evidence_ids": [
+            "EV-0004",
+            "EV-0005"
+          ],
+          "critique_ids": [
+            "C-0002"
+          ],
+          "actor": "synthesizer"
+        }
+      ],
+      "evidence_summary": {
+        "supporting": 2,
+        "contradicting": 0,
+        "mixed": 0,
+        "supporting_items": [
+          {
+            "id": "EV-0004",
+            "source": "notes/morning_focus_log.md",
+            "strength": 0.659,
+            "summary": "On weekdays when I started a 90-minute focus block before the first calendar meeting, I finished the planned deep-work task on 11 of 14 mornings."
+          },
+          {
+            "id": "EV-0005",
+            "source": "notes/morning_focus_log.md",
+            "strength": 0.575,
+            "summary": "On mornings when the first block started after standup, I finished the planned task on 4 of 9 mornings."
+          }
+        ],
+        "contradicting_items": [],
+        "mixed_items": []
+      },
+      "provenance_warnings": [],
+      "key_assumptions": [
+        "Morning and post-standup blocks involved comparable task types.",
+        "Completion of the planned task is a fair proxy for deep-work output."
+      ],
+      "predicted_outcome": "Morning pre-meeting blocks show a higher planned-task completion rate than blocks started after standup.",
+      "suggested_next_test": "For two weeks, alternate morning pre-meeting blocks and post-standup blocks on matched weekdays and compare planned-task completion counts.",
+      "experiment_ids": [
+        "X-0002"
+      ],
+      "addresses_gap": "G-0001",
+      "parent_ids": [],
+      "domain_tags": [
+        "scheduling",
+        "morning-focus-block"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "H-0001",
+      "statement": "A single deep-work block longer than 120 minutes raises context-switch cost in the following hour even when the main task gets finished.",
+      "status": "weakened",
+      "confidence": 0.398,
+      "priority_score": 0.7806,
+      "priority_breakdown": {
+        "novelty": 0.8136,
+        "info_gain": 0.5572,
+        "feasibility": 0.8,
+        "relevance": 1.0
+      },
+      "confidence_trail_summary": "prior 0.50; c1 0.50->0.40 [EV-0001,EV-0002,EV-0003,C-0001]",
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T18:44:22+00:00",
+          "cycle": 1,
+          "previous": 0.5,
+          "new": 0.398,
+          "delta": -0.102,
+          "reason": "evidence: 0 support, 1 contradict, 2 mixed; critique adjustment -0.02",
+          "evidence_ids": [
+            "EV-0001",
+            "EV-0002",
+            "EV-0003"
+          ],
+          "critique_ids": [
+            "C-0001"
+          ],
+          "actor": "synthesizer"
+        }
+      ],
+      "evidence_summary": {
+        "supporting": 0,
+        "contradicting": 1,
+        "mixed": 2,
+        "supporting_items": [],
+        "contradicting_items": [
+          {
+            "id": "EV-0003",
+            "source": "notes/long_block_counterexample.md",
+            "strength": 0.41,
+            "summary": "It only suggests a tradeoff between finishing the main task and the rest of the day's plan."
+          }
+        ],
+        "mixed_items": [
+          {
+            "id": "EV-0001",
+            "source": "notes/long_block_counterexample.md",
+            "strength": 0.817,
+            "summary": "Blocks longer than 120 minutes were rare."
+          },
+          {
+            "id": "EV-0002",
+            "source": "notes/long_block_counterexample.md",
+            "strength": 0.659,
+            "summary": "On the 5 days I tried a single block longer than 120 minutes, I finished the main task but started fewer secondary tasks afterward, and I logged more context switches in the following hour."
+          }
+        ]
+      },
+      "provenance_warnings": [],
+      "key_assumptions": [
+        "Context switches logged in the following hour reflect switching cost.",
+        "Secondary-task starts are comparable across days."
+      ],
+      "predicted_outcome": "Days with a block longer than 120 minutes show more context switches in the following hour and fewer secondary tasks started.",
+      "suggested_next_test": "Compare context switches in the hour after blocks of 90 minutes versus blocks longer than 120 minutes, holding task type fixed.",
+      "experiment_ids": [
+        "X-0001"
+      ],
+      "addresses_gap": "G-0001",
+      "parent_ids": [],
+      "domain_tags": [
+        "block-length",
+        "context-switches"
+      ]
+    }
+  ],
+  "open_gaps": [
+    {
+      "id": "G-0003",
+      "question": "Does batching notifications until the end of an afternoon block improve afternoon completion?",
+      "priority_score": 0.89,
+      "domain_tags": [
+        "notifications",
+        "afternoon"
+      ]
+    },
+    {
+      "id": "G-0002",
+      "question": "Do short buffers between a focus block and the next meeting reduce context switches afterward?",
+      "priority_score": 0.8638,
+      "domain_tags": [
+        "buffers",
+        "meetings"
+      ]
+    },
+    {
+      "id": "G-0004",
+      "question": "Does the effect for H-0001 hold when other conditions and the sample mix are held constant?",
+      "priority_score": 0.645,
+      "domain_tags": [
+        "block-length",
+        "context-switches"
+      ]
+    }
+  ],
+  "counts": {
+    "hypothesis": 3,
+    "evidence": 7,
+    "experiment": 3,
+    "gap": 4
+  }
+}
