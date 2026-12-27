@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hypothesis-swarm": {
+      "command": "python3",
+      "args": [
+        "/absolute/path/to/hypothesis-swarm/swarm_mcp.py",
+        "--workspace",
+        "/absolute/path/to/hypothesis-swarm/investigations/current"
+      ]
+    }
+  }
+}

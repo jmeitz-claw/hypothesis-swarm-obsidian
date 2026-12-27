@@ -1,0 +1,494 @@
+{
+  "investigation_id": "INV-0001",
+  "symptom": "Member orders are priced far below the expected discounted total since the 17:05 deploy (no exception)",
+  "generated_at": "2026-12-27T20:53:49+00:00",
+  "repo_path": "/path/to/hypothesis-swarm/rca_demo_silent/silent_repo",
+  "log_paths": [
+    "/path/to/hypothesis-swarm/rca_demo_silent/service.log"
+  ],
+  "failure_hotspots": [
+    {
+      "file": "test_pricing.py",
+      "line": 16,
+      "exceptions": [
+        "AssertionError: -275.0 != 22.0",
+        "AssertionError: -900.0 != 90.0"
+      ]
+    },
+    {
+      "file": "test_pricing.py",
+      "line": 11,
+      "exceptions": [
+        "AssertionError: -275.0 != 22.0",
+        "AssertionError: -900.0 != 90.0"
+      ]
+    }
+  ],
+  "leading_root_cause": {
+    "hypothesis_id": "H-0002",
+    "kind": "red_herring_commit",
+    "statement": "Recent commit 3a58bb60d0 ('Simplify discount calculation in line_total') touching pricing.py causes the incident.",
+    "status": "supported",
+    "confidence": 0.785,
+    "runtime_status_reason": "confidence 0.79 >= 0.65 and supporting > contradicting",
+    "sha": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+    "experiment_id": "X-0002",
+    "next_probe": "Check whether commit 3a58bb60d0 touched any file named in the failure stack trace (test_pricing.py:16, test_pricing.py:11).",
+    "evidence": [
+      {
+        "evidence_id": "EV-0002",
+        "direction": "supports",
+        "strength": 0.95,
+        "source": "rca:git_bisect:H-0002",
+        "excerpt": "worktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: -    return round(subtotal * (1 - discount_percent / 100.0), 2)\ntest output line 9:   File \"/path/to/hypothesis-swarm/rca_demo_silent/silent_repo/test_pricing.py\", line 16, in test_order_total_sums_lines\ntest output line 12: AssertionError: -275.0 != 22.0",
+        "note": "deterministic bisect: parent f641f9af56 passed, commit 3a58bb60d0 failed",
+        "provenance_warnings": []
+      }
+    ],
+    "confidence_trail": [
+      {
+        "at": "2026-12-27T20:53:48+00:00",
+        "cycle": 0,
+        "previous": null,
+        "new": 0.5,
+        "reason": "initial prior at proposal",
+        "evidence_ids": [],
+        "critique_ids": [],
+        "actor": "proposer"
+      },
+      {
+        "at": "2026-12-27T20:53:49+00:00",
+        "cycle": 0,
+        "previous": 0.5,
+        "new": 0.785,
+        "delta": 0.285,
+        "reason": "rca probe git_bisect: supports",
+        "evidence_ids": [
+          "EV-0002"
+        ],
+        "critique_ids": [],
+        "actor": "rca"
+      }
+    ]
+  },
+  "other_supported": [],
+  "ruled_out": [
+    {
+      "hypothesis_id": "H-0001",
+      "kind": "suspect_commit",
+      "statement": "Regression from commit 06dc985434 ('Initial working order pricing service with tests') which changed test_pricing.py at hotspot test_pricing.py:16, test_pricing.py:11 causes the incident.",
+      "status": "weakened",
+      "confidence": 0.245,
+      "runtime_status_reason": "confidence 0.24 <= 0.40 or contradicting > supporting",
+      "sha": "06dc9854343a8570d41a1340f8f83356eabf2845",
+      "experiment_id": "X-0001",
+      "next_probe": "Check whether commit 06dc985434 is the newest change to test_pricing.py at the failing line test_pricing.py:16, test_pricing.py:11 reported by the logs/test.",
+      "evidence": [
+        {
+          "evidence_id": "EV-0003",
+          "direction": "contradicts",
+          "strength": 0.85,
+          "source": "rca:git_bisect:H-0001",
+          "excerpt": "worktree bisect: commit 06dc9854343a8570d41a1340f8f83356eabf2845 passed (exit 0); first-bad commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1)\nworktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+          "note": "bisect ran the failing test on commit 06dc985434 and it passed",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.245,
+          "delta": -0.255,
+          "reason": "rca probe git_bisect: contradicts",
+          "evidence_ids": [
+            "EV-0003"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "H-0003",
+      "kind": "red_herring_commit",
+      "statement": "Recent commit f641f9af56 ('Docs: add run instructions') touching README.md causes the incident.",
+      "status": "weakened",
+      "confidence": 0.245,
+      "runtime_status_reason": "confidence 0.24 <= 0.40 or contradicting > supporting",
+      "sha": "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+      "experiment_id": "X-0003",
+      "next_probe": "Check whether commit f641f9af56 touched any file named in the failure stack trace (test_pricing.py:16, test_pricing.py:11).",
+      "evidence": [
+        {
+          "evidence_id": "EV-0004",
+          "direction": "contradicts",
+          "strength": 0.85,
+          "source": "rca:git_bisect:H-0003",
+          "excerpt": "worktree bisect: commit f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); first-bad commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1)\nworktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+          "note": "bisect ran the failing test on commit f641f9af56 and it passed",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.245,
+          "delta": -0.255,
+          "reason": "rca probe git_bisect: contradicts",
+          "evidence_ids": [
+            "EV-0004"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "H-0004",
+      "kind": "config",
+      "statement": "A configuration or environment change causes the incident.",
+      "status": "weakened",
+      "confidence": 0.26,
+      "runtime_status_reason": "confidence 0.26 <= 0.40 or contradicting > supporting",
+      "sha": null,
+      "experiment_id": "X-0004",
+      "next_probe": "Diff working vs broken config snapshots, or check whether recent commits changed config files.",
+      "evidence": [
+        {
+          "evidence_id": "EV-0001",
+          "direction": "contradicts",
+          "strength": 0.8,
+          "source": "rca:git:H-0004",
+          "excerpt": "git log of 3 recent commits: no config file changed (changed files: README.md, pricing.py, test_pricing.py)\ncommit 06dc9854343a8570d41a1340f8f83356eabf2845 touched test_pricing.py: +import unittest",
+          "note": "no recent commit changed a config file",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.26,
+          "delta": -0.24,
+          "reason": "rca probe git: contradicts",
+          "evidence_ids": [
+            "EV-0001"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-0001",
+      "kind": "suspect_commit",
+      "statement": "Regression from commit 06dc985434 ('Initial working order pricing service with tests') which changed test_pricing.py at hotspot test_pricing.py:16, test_pricing.py:11 causes the incident.",
+      "status": "weakened",
+      "confidence": 0.245,
+      "runtime_status_reason": "confidence 0.24 <= 0.40 or contradicting > supporting",
+      "sha": "06dc9854343a8570d41a1340f8f83356eabf2845",
+      "experiment_id": "X-0001",
+      "next_probe": "Check whether commit 06dc985434 is the newest change to test_pricing.py at the failing line test_pricing.py:16, test_pricing.py:11 reported by the logs/test.",
+      "evidence": [
+        {
+          "evidence_id": "EV-0003",
+          "direction": "contradicts",
+          "strength": 0.85,
+          "source": "rca:git_bisect:H-0001",
+          "excerpt": "worktree bisect: commit 06dc9854343a8570d41a1340f8f83356eabf2845 passed (exit 0); first-bad commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1)\nworktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+          "note": "bisect ran the failing test on commit 06dc985434 and it passed",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.245,
+          "delta": -0.255,
+          "reason": "rca probe git_bisect: contradicts",
+          "evidence_ids": [
+            "EV-0003"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "H-0002",
+      "kind": "red_herring_commit",
+      "statement": "Recent commit 3a58bb60d0 ('Simplify discount calculation in line_total') touching pricing.py causes the incident.",
+      "status": "supported",
+      "confidence": 0.785,
+      "runtime_status_reason": "confidence 0.79 >= 0.65 and supporting > contradicting",
+      "sha": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+      "experiment_id": "X-0002",
+      "next_probe": "Check whether commit 3a58bb60d0 touched any file named in the failure stack trace (test_pricing.py:16, test_pricing.py:11).",
+      "evidence": [
+        {
+          "evidence_id": "EV-0002",
+          "direction": "supports",
+          "strength": 0.95,
+          "source": "rca:git_bisect:H-0002",
+          "excerpt": "worktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: -    return round(subtotal * (1 - discount_percent / 100.0), 2)\ntest output line 9:   File \"/path/to/hypothesis-swarm/rca_demo_silent/silent_repo/test_pricing.py\", line 16, in test_order_total_sums_lines\ntest output line 12: AssertionError: -275.0 != 22.0",
+          "note": "deterministic bisect: parent f641f9af56 passed, commit 3a58bb60d0 failed",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.785,
+          "delta": 0.285,
+          "reason": "rca probe git_bisect: supports",
+          "evidence_ids": [
+            "EV-0002"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "H-0003",
+      "kind": "red_herring_commit",
+      "statement": "Recent commit f641f9af56 ('Docs: add run instructions') touching README.md causes the incident.",
+      "status": "weakened",
+      "confidence": 0.245,
+      "runtime_status_reason": "confidence 0.24 <= 0.40 or contradicting > supporting",
+      "sha": "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+      "experiment_id": "X-0003",
+      "next_probe": "Check whether commit f641f9af56 touched any file named in the failure stack trace (test_pricing.py:16, test_pricing.py:11).",
+      "evidence": [
+        {
+          "evidence_id": "EV-0004",
+          "direction": "contradicts",
+          "strength": 0.85,
+          "source": "rca:git_bisect:H-0003",
+          "excerpt": "worktree bisect: commit f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); first-bad commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1)\nworktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)\ncommit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+          "note": "bisect ran the failing test on commit f641f9af56 and it passed",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.245,
+          "delta": -0.255,
+          "reason": "rca probe git_bisect: contradicts",
+          "evidence_ids": [
+            "EV-0004"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "H-0004",
+      "kind": "config",
+      "statement": "A configuration or environment change causes the incident.",
+      "status": "weakened",
+      "confidence": 0.26,
+      "runtime_status_reason": "confidence 0.26 <= 0.40 or contradicting > supporting",
+      "sha": null,
+      "experiment_id": "X-0004",
+      "next_probe": "Diff working vs broken config snapshots, or check whether recent commits changed config files.",
+      "evidence": [
+        {
+          "evidence_id": "EV-0001",
+          "direction": "contradicts",
+          "strength": 0.8,
+          "source": "rca:git:H-0004",
+          "excerpt": "git log of 3 recent commits: no config file changed (changed files: README.md, pricing.py, test_pricing.py)\ncommit 06dc9854343a8570d41a1340f8f83356eabf2845 touched test_pricing.py: +import unittest",
+          "note": "no recent commit changed a config file",
+          "provenance_warnings": []
+        }
+      ],
+      "confidence_trail": [
+        {
+          "at": "2026-12-27T20:53:48+00:00",
+          "cycle": 0,
+          "previous": null,
+          "new": 0.5,
+          "reason": "initial prior at proposal",
+          "evidence_ids": [],
+          "critique_ids": [],
+          "actor": "proposer"
+        },
+        {
+          "at": "2026-12-27T20:53:49+00:00",
+          "cycle": 0,
+          "previous": 0.5,
+          "new": 0.26,
+          "delta": -0.24,
+          "reason": "rca probe git: contradicts",
+          "evidence_ids": [
+            "EV-0001"
+          ],
+          "critique_ids": [],
+          "actor": "rca"
+        }
+      ]
+    }
+  ],
+  "bisect_proof": {
+    "probe": "git_bisect",
+    "repo_path": "/path/to/hypothesis-swarm/rca_demo_silent/silent_repo",
+    "test_cmd": "/usr/bin/python3 -m unittest -v",
+    "good_ref": null,
+    "bad_ref": "HEAD",
+    "bad_sha": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+    "history": [
+      "06dc9854343a8570d41a1340f8f83356eabf2845",
+      "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+      "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16"
+    ],
+    "tested": [
+      {
+        "sha": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+        "subject": "Simplify discount calculation in line_total",
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "duration_ms": 47,
+        "failure_line": "FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)"
+      },
+      {
+        "sha": "06dc9854343a8570d41a1340f8f83356eabf2845",
+        "subject": "Initial working order pricing service with tests",
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "duration_ms": 43,
+        "failure_line": ""
+      },
+      {
+        "sha": "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+        "subject": "Docs: add run instructions",
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "duration_ms": 44,
+        "failure_line": ""
+      }
+    ],
+    "excerpts": [
+      "worktree bisect: parent f641f9af56fa0e6477802d860ce61fe8ef31ab1e passed (exit 0); commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 failed (exit 1): FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)",
+      "commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+      "commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: -    return round(subtotal * (1 - discount_percent / 100.0), 2)"
+    ],
+    "status": "proven",
+    "parent_sha": "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+    "good_commits": [
+      "06dc9854343a8570d41a1340f8f83356eabf2845",
+      "f641f9af56fa0e6477802d860ce61fe8ef31ab1e"
+    ],
+    "bad_commits": [
+      "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16"
+    ],
+    "checkouts": 3,
+    "cleanup": {
+      "worktree_removed": true,
+      "worktrees_before": [
+        "/path/to/hypothesis-swarm/rca_demo_silent/silent_repo"
+      ],
+      "worktrees_after": [
+        "/path/to/hypothesis-swarm/rca_demo_silent/silent_repo"
+      ],
+      "target_unchanged": true,
+      "head_before": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+      "head_after": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16"
+    },
+    "first_bad": {
+      "sha": "3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16",
+      "subject": "Simplify discount calculation in line_total",
+      "files": [
+        "pricing.py"
+      ],
+      "parent_sha": "f641f9af56fa0e6477802d860ce61fe8ef31ab1e",
+      "parent_exit_code": 0,
+      "exit_code": 1,
+      "failure_line": "FAIL: test_order_total_sums_lines (test_pricing.PricingTests.test_order_total_sums_lines)",
+      "diff_excerpts": [
+        "commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: +    return round(subtotal * (1 - discount_percent), 2)  # treat discount as a fraction",
+        "commit 3a58bb60d0568d9cbbe902d8b8dec2c4e1235e16 touched pricing.py: -    return round(subtotal * (1 - discount_percent / 100.0), 2)"
+      ]
+    }
+  },
+  "provenance_warnings": []
+}
