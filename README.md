@@ -1,6 +1,10 @@
 # Local-First Hypothesis Swarm
 
-**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with a local MCP server for Cursor and Claude Code and a root-cause investigator that proves which commit broke your build. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
+**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
+
+![Deterministic git worktree bisect demo](assets/v2-bisect-demo.gif)
+
+*The silent-bug demo: the deterministic `git worktree` bisect proves first-bad commit `3a58bb60d0` even though the traceback only names the test file.*
 
 [![Get it on Gumroad](https://img.shields.io/badge/Get%20the%20kit-Gumroad-ff90e8)](https://meitzcraft7.gumroad.com/l/zsbrgn)
 ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776ab)
@@ -14,9 +18,32 @@
 >
 > This repository is a public showcase. It contains the overview, visuals, MCP config templates, and real sample output. The engine source code, role prompts, and domain packs are included in the paid download.
 
+## What's new in v2.1
+
+- **Stack #4: GitHub Actions CI Auto-Triager.** When tests fail on a pull request, the triager runs the Root-Cause Investigator and the deterministic `git worktree` bisect, then upserts one PR comment with the proven first-bad commit. Later runs update that same comment (marked `<!-- hypothesis-swarm-rca-triage -->`) instead of adding new ones. The same Markdown is appended to `GITHUB_STEP_SUMMARY`, `SWARM_DIR` points at wherever you vendored the kit (default `.tools/hypothesis-swarm`), and the workflow fetches a bounded history (`fetch_depth` input, default `50`; set `0` for full history). A shallow clone that lacks the good ref reports `SHALLOW_CLONE` with fetch-depth guidance instead of guessing. Workflow: [`ci-templates/hypothesis-swarm-rca.yml`](ci-templates/hypothesis-swarm-rca.yml). Sample comment: [`examples/sample-ci-pr-comment.md`](examples/sample-ci-pr-comment.md). Setup: [`CI_TRIAGE_GUIDE.md`](CI_TRIAGE_GUIDE.md).
+- **Counterfactual Revert Proof.** After bisect proves the first-bad commit, the same disposable worktree reverts that commit on the bad ref and re-runs the test, reporting `proven_fix`, `still_failing` (a second interacting regression), or `conflict`. Merge commits are reverted with `-m 1`, and their changed files are listed against the first parent.
+- **Flaky-Test Repeat-Gate (`--flaky-retries N`).** Re-runs the test on the bad ref before bisecting. Mixed pass/fail results stop the bisect and badge the PR comment `FLAKY_TEST`, so no commit is blamed for a flaky test.
+- **Injected Regression Tests (`--overlay-paths`).** Copies the current failing test file(s) into each older worktree, so a regression test added after the bug still bisects to the commit that introduced it.
+- **Unbuildable commit skipping and setup hook.** Commits that exit with a skip code (default `125`) are skipped; if a skipped commit sits on the good/bad boundary the result is `ambiguous_range` with candidates listed. `--setup-cmd` can re-sync dependencies or build inside each disposable worktree.
+- **Shallow-clone and range guards.** An explicit `good_ref..bad_ref` range larger than `--max-commits` reports `RANGE_EXCEEDS_MAX_COMMITS` instead of silently dropping commits.
+- **Lockfile Dependency-Drift Probe.** Read-only `rca probe-deps` lists exact `+`/`-` dependency changes in `requirements*.txt`, `pyproject.toml`, `package-lock.json`, `uv.lock`, `Cargo.lock`, `go.sum`, and similar files. For `pyproject.toml`, only dependency sections and keys count, so routine `version`, `requires-python`, license, and lint metadata bumps are ignored. PR comments show at most 5 drift bullets.
+- **Cross-Incident Failure Memory.** Records incidents with normalized failure signatures in local JSON and Obsidian notes with `[[wiki-links]]`, so a recurring failure surfaces previously proven root causes. Matching is lexical by default; optional local Ollama embeddings can be blended in, with lexical fallback.
+- **17 MCP tools** in the local MCP server, including `rca_run_dependency_probe`, `rca_search_incidents`, and `rca_record_incident`.
+- **Installable.** `pyproject.toml` (pure standard library, no dependencies) installs the `hypothesis-swarm` command with `pip install .` or `pipx install .`. Quick smoke test: `pip install . && hypothesis-swarm rca ci-demo`. See [`CHANGELOG.md`](CHANGELOG.md).
+- **Verified:** 159/159 unit tests pass with `-W error` on Python 3.9 through 3.13. Pure Python standard library, zero external dependencies.
+
+## Real-world open-source proof: pallets/click #2939
+
+![pallets/click #2939 benchmark proof card](assets/click-2939-benchmark-card.png)
+
+On the real historical regression in [pallets/click issue #2939](https://github.com/pallets/click/issues/2939), the CI triager bisected **38 mainline commits** in **7 bisect steps** (~2.3s) and proved first-bad merge commit `262bdf02288d` ("Raise an exception on end of input in CliRunner (#2934)"). The two-sided revert proof reverted that merge commit with `-m 1` on the bad ref and restored PASS (exit 0). The changed files are `CHANGES.rst`, `src/click/testing.py`, `tests/test_chain.py`, `tests/test_termui.py`, and `tests/test_utils.py`. 0 provenance warnings, and the target repository was left unchanged.
+
+- Walkthrough: [`examples/benchmark-pallets-click-2939.md`](examples/benchmark-pallets-click-2939.md)
+- Verified PR comment: [`examples/sample-click-2939-pr-comment.md`](examples/sample-click-2939-pr-comment.md)
+
 ## What's new in v2.0
 
-- **Local MCP server.** A standard-library MCP server (`swarm_mcp.py`, stdio JSON-RPC 2.0) exposes 14 tools so Cursor, Claude Code, and other MCP clients can read and extend the hypothesis graph and run investigations.
+- **Local MCP server.** A standard-library MCP server (`swarm_mcp.py`, stdio JSON-RPC 2.0) exposed 14 tools so Cursor, Claude Code, and other MCP clients can read and extend the hypothesis graph and run investigations.
 - **Closed-Loop Telemetry Adapter.** Experiment nodes get a small contract (metric, threshold, read-only JSON / CSV / SQLite source). Runs record grounded measurement evidence, update the experiment, and move confidence through the runtime rules.
 - **Autonomous Root-Cause Investigator.** Competing root-cause hypotheses are tested against read-only Git, log, stack-trace, and config-diff probes.
 - **Deterministic `git worktree` bisect.** Runs your failing test on commits checked out in a disposable detached worktree and proves the first-bad commit, including silent logic bugs whose traceback only names the test file. The worktree is removed afterwards and the target repository is left unchanged.
@@ -37,11 +64,12 @@ flowchart LR
         S[Runtime status rules and provenance grounding]
     end
 
-    subgraph V2[v2.0 stacks]
+    subgraph V2[v2.0 and v2.1 stacks]
         TA[Closed-Loop Telemetry Adapter]
-        MCP[Local MCP server: 14 tools over stdio]
+        MCP[Local MCP server: 17 tools over stdio]
         RCA[Root-Cause Investigator]
         B[git worktree bisect in disposable worktree]
+        CI[GitHub Actions CI Auto-Triager]
     end
 
     subgraph Clients
@@ -53,6 +81,8 @@ flowchart LR
     T --> TA --> G
     R --> RCA --> G
     RCA --> B --> RCA
+    CI --> RCA
+    CI --> PC[Single upserted PR comment and step summary]
     A <--> MCP <--> G
     MCP --> RCA
     MCP --> TA
@@ -84,14 +114,15 @@ Results are written as plain Markdown and JSON that open directly in Obsidian.
 - **Offline or local Ollama.** Runs fully offline with a built-in rule engine, or with a local Ollama model such as `qwen2.5-coder:14b`. No subscriptions, no API keys, no per-token costs.
 - **Zero dependencies.** Python 3.9+ standard library only. No pip installs.
 - **Autonomous scheduling.** Optional macOS launchd and cron templates run cycles on a timer.
+- **CI-ready (v2.1).** Drop-in GitHub Actions workflow that triages failing pull requests and keeps exactly one root-cause comment per PR.
 - **Agent-ready (v2.0).** MCP tools for Cursor and Claude Code, with test execution and bisect disabled until you start the server with `--allow-test-probes`.
 
-## 60-second quickstart for developers (v2.0 Pro)
+## 60-second quickstart for developers (v2.1 Pro)
 
 From the unzipped Pro Bundle folder:
 
 ```bash
-# 1. Check the install: 94 tests, warnings treated as errors
+# 1. Check the install: 159 tests, warnings treated as errors
 python3 -W error -m unittest discover -s . -v
 
 # 2. Silent-bug demo: proves the breaking commit even though the traceback only names the test file
@@ -142,7 +173,21 @@ Provenance warnings: 0
 
 Full brief: [`examples/sample-rca-brief-silent-bug.md`](examples/sample-rca-brief-silent-bug.md) and [`examples/sample-rca-brief-silent-bug.json`](examples/sample-rca-brief-silent-bug.json).
 
-Verified: 94 unit tests pass with `-W error` on Python 3.9 through 3.13.
+Verified: 159/159 unit tests pass with `-W error` on Python 3.9 through 3.13.
+
+## Sample CI triage PR comment (v2.1)
+
+`python3 cli.py rca ci-demo` runs the silent-bug fixture through the CI Auto-Triager and writes this comment. The workflow posts it once per pull request and updates it on later runs.
+
+```markdown
+<!-- hypothesis-swarm-rca-triage -->
+
+## Hypothesis Swarm CI triage (PR #42)
+
+**Status:** `PROVEN`
+```
+
+Full comment: [`examples/sample-ci-pr-comment.md`](examples/sample-ci-pr-comment.md). To add the triager to your repository, copy [`ci-templates/hypothesis-swarm-rca.yml`](ci-templates/hypothesis-swarm-rca.yml) to `.github/workflows/` and follow [`CI_TRIAGE_GUIDE.md`](CI_TRIAGE_GUIDE.md).
 
 ## Sample output
 
@@ -192,6 +237,9 @@ Full sample files from that run:
 | Domain pack: 03 Local Service Business SEO & Lead Conversion | No | Yes |
 | Domain pack: 04 Newsletter & Content Distribution Growth | No | Yes |
 | v2.0 telemetry adapter, MCP server, and root-cause investigator | No | Yes |
+| v2.1 GitHub Actions CI Auto-Triager and workflow template | No | Yes |
+| v2.1 revert proof, flaky gate, dependency-drift probe, incident memory, `pyproject.toml` | No | Yes |
+| v2.1 pallets/click #2939 benchmark walkthrough | No | Yes |
 | Domain packs included | 1 | 5 |
 
 **[Get Core Kit ($39) or Pro Bundle ($79) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
@@ -209,6 +257,7 @@ Full sample files from that run:
 
 - Python 3.9 or newer (macOS, Linux, or Windows).
 - Git, for the v2.0 root-cause probes and bisect.
+- Optional: GitHub Actions, for the v2.1 CI Auto-Triager.
 - Optional: Ollama with a local model (default `qwen2.5-coder:14b`; about 16 GB of free memory recommended).
 - Optional: Obsidian, to browse the graph.
 - Optional: an MCP client such as Cursor or Claude Code.
