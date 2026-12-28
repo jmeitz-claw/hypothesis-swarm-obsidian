@@ -4,6 +4,12 @@ All notable changes to Local-First Hypothesis Swarm. Pure Python standard librar
 
 **Quick-start smoke test:** `pip install . && hypothesis-swarm rca ci-demo`
 
+## v2.4 (User proof line comparison)
+
+- **User-authored proof line.** Hypothesis notes can carry a "what would count as proof" line as `Proof: ...`, `What would count as proof: ...`, `Proof criterion: ...`, a `## Proof` / `## What would count as proof` section, or frontmatter `proof` / `proof_criterion` / `user_proof`. It is read before each cycle, stored as `user_proof`, never locked, and kept across cycles without replacing the swarm's `suggested_test`. A `Proof:` line written under `## Proof Criteria` is no longer absorbed into the locked criterion (previously it was, together with the `_none_` placeholder).
+- **Harvest comparison.** When a hypothesis has a user proof line (or a v2.2 `proof_criteria`), Markdown and JSON harvests show `User proof`, `Swarm suggested test`, and a deterministic `proof_alignment` (`aligned` / `differs` / `user_only`) with a reason, plus a `Proof mismatches` summary and `proof_mismatches` in JSON. Output is unchanged when no proof line exists.
+- **Loop context.** Proposer, critic, and synthesizer payloads include `user_proof_lines` when any exist, and their prompts say to read the line while still proposing an independent next test.
+
 ## v2.3.0 (Pre-Committed Executable Proof Gate)
 
 - **Pre-Committed Proof Lock (`proof_gate.py`, `hypothesis-swarm proof-lock`).** Locks a hypothesis's `proof_criteria`, executable verification commands (expected exit code, optional stdout/stderr regex, timeout), `protected_test_files` (SHA-256 + Python AST per-test-function assertion inventory), and `protected_paths` globs into a tamper-evident `proof-lock.json` sealed with a canonical `lock_sha256` digest.

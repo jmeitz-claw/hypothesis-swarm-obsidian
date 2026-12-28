@@ -18,6 +18,22 @@
 >
 > This repository is a public showcase. It contains the overview, visuals, MCP config templates, and real sample output. The engine source code, role prompts, and domain packs are included in the paid download.
 
+## What's new in v2.4: your own proof line, shown beside the swarm's suggested test
+
+Write your own "what would count as proof" line in a hypothesis note (`data/nodes/H-XXXX.md`) before or between cycles. The loop reads it at the start of the next cycle and keeps it on the hypothesis. It is **not** locked and does not change status rules; the swarm still proposes its own suggested next test.
+
+Supported places to write it:
+
+- A line in the note body: `Proof: ...`, `What would count as proof: ...`, `Proof criterion: ...` (a leading `- ` or `**bold**` label is fine). You can put it under the generated `## Proof Criteria` section or anywhere else in the note.
+- A section: `## Proof` or `## What would count as proof`, with the line underneath.
+- A YAML frontmatter property: `proof: "..."`, `proof_criterion: "..."`, or `user_proof: "..."`.
+
+If the line you wrote is not already visible after the cycle, the note shows it under `## User proof` (with a hidden `<!-- user-proof -->` marker). Edit that text to change the line, or delete that section to remove it. If both a body line and a frontmatter property exist, the body line wins.
+
+The harvest note and `harvest.json` then show, at the top of that hypothesis entry, **User proof**, **Swarm suggested test**, and **Proof alignment**: `aligned`, `DIFFERS`, or `USER ONLY` (you wrote a line but the swarm has no test of its own yet), with a short reason. Any `differs` / `user_only` entries are also listed in a **Proof mismatches** section at the top of the harvest. A v2.2 `proof_criteria` value counts as your proof line for this comparison when no separate proof line is written. The alignment check is a deterministic word-overlap heuristic (it also flags numbers that appear in your proof but not in the swarm's test), not a judgment of meaning. Hypotheses without a proof line produce the same harvest as before.
+
+With a local LLM backend, the proposer, critic, and synthesizer receive your proof line as context and are told to still propose their own independent next test. The offline rule engine builds its suggested test from the hypothesis itself, so it never copies your line.
+
 ## What's new in v2.3: Pre-Committed Executable Proof Gate
 
 Lock the proof criteria, the executable test commands, and the protected test files **before** an AI agent changes code, then verify every pull request for reward hacking and test gaming.
