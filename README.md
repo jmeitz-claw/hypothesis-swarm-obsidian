@@ -1,6 +1,6 @@
 # Local-First Hypothesis Swarm
 
-**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
+**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with user-locked proof criteria and read-only Obsidian vault import, plus a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
 
 ![Deterministic git worktree bisect demo](assets/v2-bisect-demo.gif)
 
@@ -17,6 +17,36 @@
 > **Get the kit:** [Local-First Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn). Core Kit $39, Pro Bundle $79.
 >
 > This repository is a public showcase. It contains the overview, visuals, MCP config templates, and real sample output. The engine source code, role prompts, and domain packs are included in the paid download.
+
+## What's new in v2.2
+
+- **User-locked proof criteria (pre-commitment).** Hypothesis nodes gain optional `proof_criteria`, `proof_criteria_locked`, and `review_by` (ISO `YYYY-MM-DD`). Set them in seed JSON, with `python3 cli.py set-proof H-0002 --proof-criteria "..." --review-by 2027-01-15`, with the MCP tool `set_proof_criteria`, or by writing `## Proof Criteria` in the Obsidian note before the next cycle. A criterion you supply is locked by default.
+- **Agents cannot move the goalposts.** Agent outputs that try to change `proof_criteria`, `proof_criteria_locked`, or `review_by` are stripped and recorded in `proof_criteria_audit`. A hypothesis with a locked criterion cannot become `supported` unless grounded supporting evidence addresses that criterion. The Proposer, Critic, Synthesizer, and Prioritizer prompts state the same rule.
+- **Your Obsidian edits survive re-export.** Custom YAML frontmatter properties and user-written content (`## My Notes`, `<!-- user-notes:start -->` ... `<!-- user-notes:end -->`, other non-generated sections, and trailing text) are kept when node mirrors are rewritten on later cycles.
+- **Read-only vault import.** `python3 cli.py ingest-notes <folder>` (alias `import-vault`) and the MCP tool `ingest_notes` import existing Markdown notes as provenance-backed evidence (path, `[[wikilinks]]`, headings, summary, mtime, sha256). Source notes are never modified, and re-runs skip unchanged notes.
+- **Stalled-lead reporting.** Markdown and JSON harvests show the proof-criteria badge (locked / unlocked / none), `review_by` status (overdue / due / upcoming), and `stalled` / `insufficient_evidence` flags with a reason and the `missing_artifact` that would unlock the hypothesis.
+- **19 MCP tools:** the 17 tools from v2.1 plus `set_proof_criteria` and `ingest_notes`.
+- **Verified:** 192/192 unit tests pass with `-W error` on Python 3.13.5 and 3.9.25 (Linux) and on macOS Python 3.9.6. Package version `2.2.0`. See [`CHANGELOG.md`](CHANGELOG.md).
+
+Sample v2.2 output (Personal Workflow starter pack, after locking a proof criterion on H-0002 and running a second cycle):
+
+```
+## 1. H-0002 (supported, confidence 0.73)
+...
+- **Proof criteria** [locked]: Two logged weeks where morning pre-meeting blocks finish the planned deep-work task on more days than post-standup blocks
+  - Gate: passed. locked proof criteria addressed by grounded supporting evidence EV-0004
+- **Review by:** 2027-01-15 (upcoming)
+...
+## Stalled or insufficient evidence
+
+- H-0006 [insufficient_evidence]: no evidence attached
+  - Needed: Evidence answering linked gap G-0003: Does batching notifications until the end of an afternoon block improve afternoon completion?
+- H-0001 [stalled, insufficient_evidence]: no grounded supporting evidence; no new evidence for 1 cycle(s)
+  - Needed: Evidence answering linked gap G-0004: Does the effect for H-0001 hold when task type and weekday are held constant?
+```
+
+- [`examples/sample-v2.2-harvest.md`](examples/sample-v2.2-harvest.md): the full harvest with proof-criteria badges, review dates, and the stalled section.
+- [`examples/sample-v2.2-hypothesis-node.md`](examples/sample-v2.2-hypothesis-node.md): an Obsidian hypothesis node with `proof_criteria`, `proof_criteria_locked`, and `review_by` in frontmatter and a `## Proof Criteria (Locked)` section.
 
 ## What's new in v2.1
 
@@ -64,9 +94,9 @@ flowchart LR
         S[Runtime status rules and provenance grounding]
     end
 
-    subgraph V2[v2.0 and v2.1 stacks]
+    subgraph V2[v2.0 to v2.2 stacks]
         TA[Closed-Loop Telemetry Adapter]
-        MCP[Local MCP server: 17 tools over stdio]
+        MCP[Local MCP server: 19 tools over stdio]
         RCA[Root-Cause Investigator]
         B[git worktree bisect in disposable worktree]
         CI[GitHub Actions CI Auto-Triager]
@@ -117,12 +147,12 @@ Results are written as plain Markdown and JSON that open directly in Obsidian.
 - **CI-ready (v2.1).** Drop-in GitHub Actions workflow that triages failing pull requests and keeps exactly one root-cause comment per PR.
 - **Agent-ready (v2.0).** MCP tools for Cursor and Claude Code, with test execution and bisect disabled until you start the server with `--allow-test-probes`.
 
-## 60-second quickstart for developers (v2.1 Pro)
+## 60-second quickstart for developers (v2.2 Pro)
 
 From the unzipped Pro Bundle folder:
 
 ```bash
-# 1. Check the install: 159 tests, warnings treated as errors
+# 1. Check the install: 192 tests, warnings treated as errors
 python3 -W error -m unittest discover -s . -v
 
 # 2. Silent-bug demo: proves the breaking commit even though the traceback only names the test file
@@ -173,7 +203,7 @@ Provenance warnings: 0
 
 Full brief: [`examples/sample-rca-brief-silent-bug.md`](examples/sample-rca-brief-silent-bug.md) and [`examples/sample-rca-brief-silent-bug.json`](examples/sample-rca-brief-silent-bug.json).
 
-Verified: 159/159 unit tests pass with `-W error` on Python 3.9 through 3.13.
+Verified: 192/192 unit tests pass with `-W error` on Python 3.9 through 3.13.
 
 ## Sample CI triage PR comment (v2.1)
 
@@ -240,6 +270,7 @@ Full sample files from that run:
 | v2.1 GitHub Actions CI Auto-Triager and workflow template | No | Yes |
 | v2.1 revert proof, flaky gate, dependency-drift probe, incident memory, `pyproject.toml` | No | Yes |
 | v2.1 pallets/click #2939 benchmark walkthrough | No | Yes |
+| v2.2 locked proof criteria, Obsidian note preservation, read-only vault import, stalled-lead reporting | No | Yes |
 | Domain packs included | 1 | 5 |
 
 **[Get Core Kit ($39) or Pro Bundle ($79) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**

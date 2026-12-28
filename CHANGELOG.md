@@ -4,6 +4,15 @@ All notable changes to Local-First Hypothesis Swarm. Pure Python standard librar
 
 **Quick-start smoke test:** `pip install . && hypothesis-swarm rca ci-demo`
 
+## v2.2 (Obsidian pre-commitment and notes)
+
+- **User-locked proof criteria (pre-commitment).** Hypothesis nodes gain optional `proof_criteria`, `proof_criteria_locked`, and `review_by` (ISO `YYYY-MM-DD`). Older stores load with safe defaults. A criterion supplied by the user (seed JSON, `set-proof`, MCP `set_proof_criteria`, or an edited note) is locked by default unless explicitly unlocked.
+- **Obsidian round-trip.** Hypothesis notes render the fields in YAML frontmatter and a `## Proof Criteria (Locked)` / `## Proof Criteria` section. Edits to the section or frontmatter are read back before each save and cycle, so a user can write their own "what would count as proof" line before the loop looks for evidence.
+- **Runtime guardrails.** Agent outputs that try to change `proof_criteria`, `proof_criteria_locked`, or `review_by` are stripped and recorded in `proof_criteria_audit`. A hypothesis with a locked criterion cannot become `supported` unless grounded supporting evidence addresses that criterion; the refusal is audited. Proposer, Critic, Synthesizer, and Prioritizer prompts state the same rule.
+- **Harvest.** Markdown and JSON harvests show the proof-criteria badge (locked / unlocked / none), `review_by` with overdue / due / upcoming, and `stalled` / `insufficient_evidence` flags with a reason and the `missing_artifact` that would unlock the hypothesis.
+- **User edits preserved.** Re-exporting node mirrors keeps custom frontmatter properties and user-written content (`## My Notes`, `<!-- user-notes:start -->` ... `<!-- user-notes:end -->`, other non-generated sections, trailing text).
+- **Read-only notes ingestion.** `cli.py ingest-notes <folder>` (alias `import-vault`) and MCP tool `ingest_notes` import Markdown notes as provenance-backed evidence (path, relative path, `[[wikilinks]]`, headings, summary, mtime, sha256). Source notes are never modified; re-runs are deduplicated by relative path + content hash.
+
 ## v2.1 (Pro Bundle)
 
 Everything in v2.0, plus:
