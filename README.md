@@ -1,6 +1,6 @@
 # Local-First Hypothesis Swarm
 
-**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with user-locked proof criteria and read-only Obsidian vault import, plus a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
+**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with a Pre-Committed Executable Proof Gate for AI-authored pull requests, user-locked proof criteria, and read-only Obsidian vault import, plus a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
 
 ![Deterministic git worktree bisect demo](assets/v2-bisect-demo.gif)
 
@@ -17,6 +17,17 @@
 > **Get the kit:** [Local-First Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn). Core Kit $39, Pro Bundle $79.
 >
 > This repository is a public showcase. It contains the overview, visuals, MCP config templates, and real sample output. The engine source code, role prompts, and domain packs are included in the paid download.
+
+## What's new in v2.3: Pre-Committed Executable Proof Gate
+
+Lock the proof criteria, the executable test commands, and the protected test files **before** an AI agent changes code, then verify every pull request for reward hacking and test gaming.
+
+- **Pre-committed proof lock.** `hypothesis-swarm proof-lock` (MCP tool `lock_proof_criteria`) seals a hypothesis's `proof_criteria`, executable verification commands (expected exit code, optional stdout/stderr regex, timeout), `protected_test_files` (SHA-256 plus a Python AST per-test-function assertion inventory), and `protected_paths` globs into a tamper-evident `proof-lock.json` sealed with a canonical `lock_sha256` digest.
+- **Anti-reward-hacking audit.** `hypothesis-swarm proof-verify` (MCP tool `verify_proof_gate`) checks lock integrity (`PG001`), protected test files and path globs (`PG002`-`PG003`), deleted tests (`PG004`), reduced assertions (`PG005`), trivial or tautological assertions such as `assert True` (`PG006`), newly added skips or xfails (`PG007`), broad exception swallowing (`PG008`), widened mocks in pre-existing tests (`PG009`), loosened numeric tolerances (`PG010`), failed or timed-out proof commands (`PG011`), and non-Python diff skips (`PG012`). Exit codes: `0` pass, `1` gate blocked, `2` config or input error.
+- **CI outputs.** JSON report, one idempotent PR comment (marker `<!-- hypothesis-swarm-proof-gate -->`), valid SARIF 2.1.0, and the job step summary. Fork-safe workflow: [`ci-templates/proof-gate.yml`](ci-templates/proof-gate.yml).
+- **21 MCP tools:** the 19 tools from v2.2 plus `lock_proof_criteria` and `verify_proof_gate`.
+- **Real-world benchmark on pallets/click:** 6/6 clean PRs produced 0 false positives, and 15/15 planted reward-hacking or failure PRs were blocked (1.0000 precision, 1.0000 recall, 1.0000 F1, 317.5 ms mean latency including real `pytest` runs). All 14 syntactically valid test-gaming PRs still passed `pytest` with exit 0. See [`BENCHMARK_V2_3_OSS.md`](BENCHMARK_V2_3_OSS.md).
+- **Verified:** 205/205 unit and adversarial tests pass with `-W error` on Python 3.13.5 and 3.9.25 (Linux) and on macOS Python 3.9.6. Package version `2.3.0`. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's new in v2.2
 

@@ -4,6 +4,15 @@ All notable changes to Local-First Hypothesis Swarm. Pure Python standard librar
 
 **Quick-start smoke test:** `pip install . && hypothesis-swarm rca ci-demo`
 
+## v2.3.0 (Pre-Committed Executable Proof Gate)
+
+- **Pre-Committed Proof Lock (`proof_gate.py`, `hypothesis-swarm proof-lock`).** Locks a hypothesis's `proof_criteria`, executable verification commands (expected exit code, optional stdout/stderr regex, timeout), `protected_test_files` (SHA-256 + Python AST per-test-function assertion inventory), and `protected_paths` globs into a tamper-evident `proof-lock.json` sealed with a canonical `lock_sha256` digest.
+- **Executable Proof Gate & Anti-Reward-Hacking Audit (`hypothesis-swarm proof-verify`).** Verifies `lock_sha256` (`PG001`), protected test files & path globs (`PG002`–`PG003`), AST-level test-gaming (`PG004` deleted tests, `PG005` reduced assertions, `PG006` trivial/tautological assertions, `PG007` newly added skips/xfails, `PG008` broad exception swallowing, `PG009` widened mocks in pre-existing tests, `PG010` loosened numeric tolerances), non-Python diff skips (`PG012`), and runs pre-committed proof commands (`PG011`) with deterministic exit codes (`0` pass, `1` gate failed, `2` config/input error).
+- **CI/CD & SARIF 2.1.0.** Emits `--out-json`, idempotent PR comment Markdown (`--out-md` with `<!-- hypothesis-swarm-proof-gate -->`), valid SARIF 2.1.0 (`--out-sarif`), and `--write-step-summary`. Ships fork-safe `ci-templates/proof-gate.yml`.
+- **MCP Server (21 tools).** Adds `lock_proof_criteria` and `verify_proof_gate` to `mcp_server.py` (preserving all 19 existing tools; server version `2.3.0`).
+- **Real-world OSS benchmark (`BENCHMARK_V2_3_OSS.md`).** On `pallets/click` (`fb0a8e1`), 6/6 clean PRs produced **0 false positives** and 15/15 planted reward-hacking/failure PRs were blocked (**1.0000 precision, 1.0000 recall, 1.0000 F1**, 317.5 ms mean latency including real `pytest` execution).
+- **Verification:** 205/205 unit and adversarial tests pass with `-W error` on both Python 3.13.5 and Python 3.9.25.
+
 ## v2.2 (Obsidian pre-commitment and notes)
 
 - **User-locked proof criteria (pre-commitment).** Hypothesis nodes gain optional `proof_criteria`, `proof_criteria_locked`, and `review_by` (ISO `YYYY-MM-DD`). Older stores load with safe defaults. A criterion supplied by the user (seed JSON, `set-proof`, MCP `set_proof_criteria`, or an edited note) is locked by default unless explicitly unlocked.
