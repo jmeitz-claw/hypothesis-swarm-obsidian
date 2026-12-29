@@ -1,0 +1,185 @@
+{
+  "domain_name": "Personal Deep-Work & Focus-Block Scheduling Optimization",
+  "description": "Personal productivity research: which focus-block length, time-of-day placement, and buffers produce the most completed deep-work tasks. Scheduling and task counts only.",
+  "initial_concepts": [
+    "morning focus block",
+    "afternoon focus block",
+    "block length",
+    "buffer between block and meeting",
+    "notification batching",
+    "context switches"
+  ],
+  "constraints": [
+    "Use only calendar scheduling, task counts, and interruption counts as variables.",
+    "Keep experiments runnable by one person within two weeks.",
+    "Do not produce medical, dosing, sleep-treatment, or health advice."
+  ],
+  "relevance_terms": [
+    "focus block",
+    "deep-work",
+    "completed",
+    "morning",
+    "afternoon",
+    "buffer",
+    "interruptions",
+    "context switches",
+    "scheduling"
+  ],
+  "relevance_weights": {
+    "novelty": 0.25,
+    "info_gain": 0.3,
+    "feasibility": 0.2,
+    "relevance": 0.25
+  },
+  "anti_thrash": {
+    "novelty_threshold": 0.3,
+    "cooldown_cycles": 2,
+    "diversity_buckets": 3
+  },
+  "status_thresholds": {
+    "supported": 0.65,
+    "weakened": 0.4
+  },
+  "max_new_hypotheses_per_cycle": 3,
+  "initial_gaps": [
+    {
+      "question": "Which combination of focus-block length and time-of-day placement yields the most completed deep-work tasks without raising later context-switch cost?",
+      "context": "Personal log covers about three weeks of morning and afternoon blocks.",
+      "domain_tags": [
+        "scheduling",
+        "focus-blocks"
+      ],
+      "priority_score": 0.8
+    },
+    {
+      "question": "Do short buffers between a focus block and the next meeting reduce context switches afterward?",
+      "context": "Some mornings included a 10-minute buffer before the next meeting.",
+      "domain_tags": [
+        "buffers",
+        "meetings"
+      ],
+      "priority_score": 0.65
+    },
+    {
+      "question": "Does batching notifications until the end of an afternoon block improve afternoon completion?",
+      "context": "Afternoon blocks were often interrupted by messages.",
+      "domain_tags": [
+        "notifications",
+        "afternoon"
+      ],
+      "priority_score": 0.6
+    }
+  ],
+  "proposal_bank": [
+    {
+      "statement": "Scheduling a 90-minute deep-work block in the morning, before the first calendar meeting, raises completion of the planned deep-work task compared with starting the block after standup.",
+      "key_assumptions": [
+        "Morning and post-standup blocks involved comparable task types.",
+        "Completion of the planned task is a fair proxy for deep-work output."
+      ],
+      "predicted_outcome": "Morning pre-meeting blocks show a higher planned-task completion rate than blocks started after standup.",
+      "domain_tags": [
+        "scheduling",
+        "morning-focus-block"
+      ],
+      "suggested_test": "For two weeks, alternate morning pre-meeting blocks and post-standup blocks on matched weekdays and compare planned-task completion counts.",
+      "gap_keywords": [
+        "time-of-day",
+        "morning",
+        "placement",
+        "completed"
+      ]
+    },
+    {
+      "statement": "A single deep-work block longer than 120 minutes raises context-switch cost in the following hour even when the main task gets finished.",
+      "key_assumptions": [
+        "Context switches logged in the following hour reflect switching cost.",
+        "Secondary-task starts are comparable across days."
+      ],
+      "predicted_outcome": "Days with a block longer than 120 minutes show more context switches in the following hour and fewer secondary tasks started.",
+      "domain_tags": [
+        "block-length",
+        "context-switches"
+      ],
+      "suggested_test": "Compare context switches in the hour after blocks of 90 minutes versus blocks longer than 120 minutes, holding task type fixed.",
+      "gap_keywords": [
+        "block length",
+        "context-switch",
+        "120"
+      ]
+    },
+    {
+      "statement": "Splitting afternoon deep work into two 45-minute blocks separated by a 10-minute buffer completes more planned work than one 90-minute afternoon block on meeting-heavy days.",
+      "key_assumptions": [
+        "Meeting-heavy days can be identified in advance from the calendar.",
+        "The buffer is not used for unrelated work."
+      ],
+      "predicted_outcome": "On meeting-heavy days, two 45-minute afternoon blocks finish more planned work than one 90-minute afternoon block.",
+      "domain_tags": [
+        "afternoon-focus-block",
+        "buffers"
+      ],
+      "suggested_test": "On meeting-heavy afternoons, alternate split blocks and single blocks and count planned work finished.",
+      "gap_keywords": [
+        "afternoon",
+        "block length",
+        "buffer"
+      ]
+    },
+    {
+      "statement": "A 10-minute buffer between a focus block and the next meeting reduces context switches in the following hour.",
+      "key_assumptions": [
+        "Stopping cleanly is what lowers later context switches.",
+        "Buffer days and non-buffer days have similar meeting loads."
+      ],
+      "predicted_outcome": "Blocks followed by a 10-minute buffer are followed by fewer context switches than blocks that end right at a meeting.",
+      "domain_tags": [
+        "buffers",
+        "meetings"
+      ],
+      "suggested_test": "Alternate buffer and no-buffer endings for two weeks and count context switches in the following hour.",
+      "gap_keywords": [
+        "buffer",
+        "meeting",
+        "context switches"
+      ]
+    },
+    {
+      "statement": "Batching notifications until the end of an afternoon focus block improves afternoon completion of planned deep-work tasks.",
+      "key_assumptions": [
+        "Interruptions from messages are a main cause of lost afternoon completion.",
+        "Batched notifications can be deferred without missing urgent items."
+      ],
+      "predicted_outcome": "Afternoon blocks with batched notifications finish the planned task more often than afternoon blocks with live notifications.",
+      "domain_tags": [
+        "notifications",
+        "afternoon"
+      ],
+      "suggested_test": "Alternate batched and live notifications on afternoon blocks for two weeks and compare completion.",
+      "gap_keywords": [
+        "notification",
+        "batching",
+        "afternoon",
+        "interrupt"
+      ]
+    },
+    {
+      "statement": "Holding task type and weekday constant, the morning placement advantage for planned-task completion remains.",
+      "key_assumptions": [
+        "Enough matched days exist to compare within the same task type and weekday."
+      ],
+      "predicted_outcome": "Within the same task type and weekday, morning blocks still complete more planned tasks.",
+      "domain_tags": [
+        "controls",
+        "scheduling"
+      ],
+      "suggested_test": "Stratify the existing log by task type and weekday and recompute completion rates.",
+      "gap_keywords": [
+        "task type",
+        "weekday",
+        "constant",
+        "held"
+      ]
+    }
+  ]
+}

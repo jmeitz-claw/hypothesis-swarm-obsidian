@@ -8,6 +8,17 @@ The Pro Bundle also checks AI-authored pull requests and finds the commit respon
 
 Python 3.9 or newer. Uses only the Python standard library.
 
+## Free version
+
+Hypothesis Swarm Lite is a free, MIT-licensed edition. Install it from [PyPI](https://pypi.org/project/hypothesis-swarm/):
+
+```bash
+pip install hypothesis-swarm
+hypothesis-swarm demo
+```
+
+Its source is in the [lite/](lite/) folder of this repository.
+
 ## Quick start
 
 Unzip either Core Kit v1.0 or Pro Bundle v2.4 and open a terminal in the extracted folder. Requires Python 3.9 or newer.

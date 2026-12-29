@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hypothesis-swarm"
+version = "2.4.0"
+description = "Free local-first offline five-role hypothesis swarm with confidence, evidence provenance and a ranked harvest (Hypothesis Swarm Lite)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jon Meitz" }]
+dependencies = []
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+]
+
+[project.scripts]
+hypothesis-swarm = "hypothesis_swarm_lite.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jmeitz-claw/hypothesis-swarm-obsidian"
+Repository = "https://github.com/jmeitz-claw/hypothesis-swarm-obsidian"
+Issues = "https://github.com/jmeitz-claw/hypothesis-swarm-obsidian/issues"
+Gumroad = "https://meitzcraft7.gumroad.com/l/zsbrgn"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["hypothesis_swarm_lite*"]
+
+[tool.setuptools.package-data]
+hypothesis_swarm_lite = ["prompts/*.md", "examples/*.json", "examples/user_notes/*.md"]
