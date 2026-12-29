@@ -1,22 +1,58 @@
 # Local-First Hypothesis Swarm
 
-**A 5-agent hypothesis research loop for Obsidian and local Ollama, now with a Pre-Committed Executable Proof Gate for AI-authored pull requests, user-locked proof criteria, and read-only Obsidian vault import, plus a local MCP server for Cursor and Claude Code, a root-cause investigator that proves which commit broke your build, and a GitHub Actions CI Auto-Triager that posts that proof on failing pull requests. Pure Python standard library, zero API bills, and a traceable evidence trail behind every claim.**
+**Hypothesis Swarm tests ideas on your own computer and saves ranked results, with confidence scores and evidence, as notes you can open in Obsidian.**
+
+**[Get Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**: Core Kit v1.0 for $39, or Pro Bundle v2.4 for $79. This GitHub repository contains documentation and sample output; the engine is in the paid download.
+
+The Pro Bundle also checks AI-authored pull requests and finds the commit responsible for a failing test.
+
+Python 3.9 or newer. Uses only the Python standard library.
+
+## Quick start
+
+Unzip either Core Kit v1.0 or Pro Bundle v2.4 and open a terminal in the extracted folder. Requires Python 3.9 or newer.
+
+```bash
+python3 cli.py --root runs/personal seed --seed domain_packs/05_personal_workflow/seed.json --notes domain_packs/05_personal_workflow/notes
+python3 cli.py --root runs/personal run --cycles 1 --embed-backend tfidf
+python3 cli.py --root runs/personal harvest --print
+```
+
+Writes runs/personal/data/harvest.md and harvest.json. Works offline in Core Kit v1.0 and Pro Bundle v2.4.
 
 ![Deterministic git worktree bisect demo](assets/v2-bisect-demo.gif)
 
-*The silent-bug demo: the deterministic `git worktree` bisect proves first-bad commit `3a58bb60d0` even though the traceback only names the test file.*
+## Benchmark at a glance
 
-[![Get it on Gumroad](https://img.shields.io/badge/Get%20the%20kit-Gumroad-ff90e8)](https://meitzcraft7.gumroad.com/l/zsbrgn)
-![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20stdlib-3776ab)
-![Local-first](https://img.shields.io/badge/Local--first-offline%20or%20Ollama-2ea44f)
-![Obsidian](https://img.shields.io/badge/Obsidian-Markdown%20%2B%20wiki--links-7c3aed)
-![MCP](https://img.shields.io/badge/MCP-Cursor%20%7C%20Claude%20Code-111111)
+In the Pro benchmark on pallets/click, the Proof Gate passed 6/6 clean pull requests and blocked 15/15 planted reward-hacking or failure pull requests. Those planted cases are not a measure of naturally occurring failures. See [BENCHMARK_V2_3_OSS.md](BENCHMARK_V2_3_OSS.md).
 
-[![Local-First Hypothesis Swarm cover](assets/gumroad-cover.png)](https://meitzcraft7.gumroad.com/l/zsbrgn)
+## Core Kit vs. Pro Bundle
 
-> **Get the kit:** [Local-First Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn). Core Kit $39, Pro Bundle $79.
->
-> This repository is a public showcase. It contains the overview, visuals, MCP config templates, and real sample output. The engine source code, role prompts, and domain packs are included in the paid download.
+| | Core Kit ($39, v1.0) | Pro Bundle ($79, v2.4) |
+|---|---|---|
+| Swarm engine (Python source, all five role prompts) | Yes | Yes |
+| QUICKSTART.md and full README | Yes | Yes |
+| Single-buyer license | Yes | Yes |
+| Obsidian starter vault (HOME dashboard + note template) | Yes | Yes |
+| Schedulers (macOS launchd template + installer, cron example) | Yes | Yes |
+| Unit test suite | Yes | Yes |
+| Domain pack: 05 Personal Workflow (Deep-Work & Focus Blocks) | Yes | Yes |
+| Domain pack: 01 Indie Product, Positioning & Pricing Validation | No | Yes |
+| Domain pack: 02 Digital Product & Etsy Listing Optimization | No | Yes |
+| Domain pack: 03 Local Service Business SEO & Lead Conversion | No | Yes |
+| Domain pack: 04 Newsletter & Content Distribution Growth | No | Yes |
+| v2.0 telemetry adapter, MCP server, and root-cause investigator | No | Yes |
+| v2.1 GitHub Actions CI Auto-Triager and workflow template | No | Yes |
+| v2.1 revert proof, flaky gate, dependency-drift probe, incident memory, `pyproject.toml` | No | Yes |
+| v2.1 pallets/click #2939 benchmark walkthrough | No | Yes |
+| v2.2 locked proof criteria, Obsidian note preservation, read-only vault import, stalled-lead reporting | No | Yes |
+| v2.3 Pre-Committed Executable Proof Gate | No | Yes |
+| v2.4 comparison of your proof line with the swarm's suggested test | No | Yes |
+| Domain packs included | 1 | 5 |
+
+Core Kit remains at v1.0.
+
+**[Get Core Kit ($39) or Pro Bundle ($79) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
 
 ## What's new in v2.4: your own proof line, shown beside the swarm's suggested test
 
@@ -34,7 +70,7 @@ The harvest note and `harvest.json` then show, at the top of that hypothesis ent
 
 With a local LLM backend, the proposer, critic, and synthesizer receive your proof line as context and are told to still propose their own independent next test. The offline rule engine builds its suggested test from the hypothesis itself, so it never copies your line.
 
-## What's new in v2.3: Pre-Committed Executable Proof Gate
+## Previous release: v2.3: Pre-Committed Executable Proof Gate
 
 Lock the proof criteria, the executable test commands, and the protected test files **before** an AI agent changes code, then verify every pull request for reward hacking and test gaming.
 
@@ -45,7 +81,7 @@ Lock the proof criteria, the executable test commands, and the protected test fi
 - **Real-world benchmark on pallets/click:** 6/6 clean PRs produced 0 false positives, and 15/15 planted reward-hacking or failure PRs were blocked (1.0000 precision, 1.0000 recall, 1.0000 F1, 317.5 ms mean latency including real `pytest` runs). All 14 syntactically valid test-gaming PRs still passed `pytest` with exit 0. See [`BENCHMARK_V2_3_OSS.md`](BENCHMARK_V2_3_OSS.md).
 - **Verified:** 205/205 unit and adversarial tests pass with `-W error` on Python 3.13.5 and 3.9.25 (Linux) and on macOS Python 3.9.6. Package version `2.3.0`. See [`CHANGELOG.md`](CHANGELOG.md).
 
-## What's new in v2.2
+## Previous release: v2.2
 
 - **User-locked proof criteria (pre-commitment).** Hypothesis nodes gain optional `proof_criteria`, `proof_criteria_locked`, and `review_by` (ISO `YYYY-MM-DD`). Set them in seed JSON, with `python3 cli.py set-proof H-0002 --proof-criteria "..." --review-by 2027-01-15`, with the MCP tool `set_proof_criteria`, or by writing `## Proof Criteria` in the Obsidian note before the next cycle. A criterion you supply is locked by default.
 - **Agents cannot move the goalposts.** Agent outputs that try to change `proof_criteria`, `proof_criteria_locked`, or `review_by` are stripped and recorded in `proof_criteria_audit`. A hypothesis with a locked criterion cannot become `supported` unless grounded supporting evidence addresses that criterion. The Proposer, Critic, Synthesizer, and Prioritizer prompts state the same rule.
@@ -75,7 +111,7 @@ Sample v2.2 output (Personal Workflow starter pack, after locking a proof criter
 - [`examples/sample-v2.2-harvest.md`](examples/sample-v2.2-harvest.md): the full harvest with proof-criteria badges, review dates, and the stalled section.
 - [`examples/sample-v2.2-hypothesis-node.md`](examples/sample-v2.2-hypothesis-node.md): an Obsidian hypothesis node with `proof_criteria`, `proof_criteria_locked`, and `review_by` in frontmatter and a `## Proof Criteria (Locked)` section.
 
-## What's new in v2.1
+## Previous release: v2.1
 
 - **Stack #4: GitHub Actions CI Auto-Triager.** When tests fail on a pull request, the triager runs the Root-Cause Investigator and the deterministic `git worktree` bisect, then upserts one PR comment with the proven first-bad commit. Later runs update that same comment (marked `<!-- hypothesis-swarm-rca-triage -->`) instead of adding new ones. The same Markdown is appended to `GITHUB_STEP_SUMMARY`, `SWARM_DIR` points at wherever you vendored the kit (default `.tools/hypothesis-swarm`), and the workflow fetches a bounded history (`fetch_depth` input, default `50`; set `0` for full history). A shallow clone that lacks the good ref reports `SHALLOW_CLONE` with fetch-depth guidance instead of guessing. Workflow: [`ci-templates/hypothesis-swarm-rca.yml`](ci-templates/hypothesis-swarm-rca.yml). Sample comment: [`examples/sample-ci-pr-comment.md`](examples/sample-ci-pr-comment.md). Setup: [`CI_TRIAGE_GUIDE.md`](CI_TRIAGE_GUIDE.md).
 - **Counterfactual Revert Proof.** After bisect proves the first-bad commit, the same disposable worktree reverts that commit on the bad ref and re-runs the test, reporting `proven_fix`, `still_failing` (a second interacting regression), or `conflict`. Merge commits are reverted with `-m 1`, and their changed files are listed against the first parent.
@@ -98,7 +134,7 @@ On the real historical regression in [pallets/click issue #2939](https://github.
 - Walkthrough: [`examples/benchmark-pallets-click-2939.md`](examples/benchmark-pallets-click-2939.md)
 - Verified PR comment: [`examples/sample-click-2939-pr-comment.md`](examples/sample-click-2939-pr-comment.md)
 
-## What's new in v2.0
+## Previous release: v2.0
 
 - **Local MCP server.** A standard-library MCP server (`swarm_mcp.py`, stdio JSON-RPC 2.0) exposed 14 tools so Cursor, Claude Code, and other MCP clients can read and extend the hypothesis graph and run investigations.
 - **Closed-Loop Telemetry Adapter.** Experiment nodes get a small contract (metric, threshold, read-only JSON / CSV / SQLite source). Runs record grounded measurement evidence, update the experiment, and move confidence through the runtime rules.
@@ -174,22 +210,16 @@ Results are written as plain Markdown and JSON that open directly in Obsidian.
 - **CI-ready (v2.1).** Drop-in GitHub Actions workflow that triages failing pull requests and keeps exactly one root-cause comment per PR.
 - **Agent-ready (v2.0).** MCP tools for Cursor and Claude Code, with test execution and bisect disabled until you start the server with `--allow-test-probes`.
 
-## 60-second quickstart for developers (v2.2 Pro)
+## Developer quickstart (Pro Bundle v2.4)
 
 From the unzipped Pro Bundle folder:
 
 ```bash
-# 1. Check the install: 192 tests, warnings treated as errors
-python3 -W error -m unittest discover -s . -v
-
-# 2. Silent-bug demo: proves the breaking commit even though the traceback only names the test file
+# 1. Silent-bug demo: proves the breaking commit even though the traceback only names the test file
 python3 cli.py --root rca_demo_silent rca demo --mode silent-bug
 ```
 
-```bash
-# 3. Connect Cursor or Claude Code with a config from mcp-configs/
-#    Replace /absolute/path/to/hypothesis-swarm with the unzipped folder.
-```
+To connect Cursor or Claude Code, use a config from `mcp-configs/`. Replace `/absolute/path/to/hypothesis-swarm` with the unzipped folder.
 
 | Config | Purpose |
 |---|---|
@@ -198,7 +228,7 @@ python3 cli.py --root rca_demo_silent rca demo --mode silent-bug
 | [`mcp-configs/claude-code-mcp.json`](mcp-configs/claude-code-mcp.json) | Claude Code project `.mcp.json`, read-only by default. |
 
 ```bash
-# 4. First live investigation from the terminal (or ask your agent to call the rca_* tools)
+# 2. First live investigation from the terminal (or ask your agent to call the rca_* tools)
 python3 cli.py --root investigations/current rca start --auto \
   --symptom "Orders are priced far below the expected total since the last deploy" \
   --repo /absolute/path/to/your/repo \
@@ -278,30 +308,6 @@ Full sample files from that run:
 - [`examples/sample-harvest.json`](examples/sample-harvest.json): the same harvest as structured JSON.
 - [`examples/sample-hypothesis-node.md`](examples/sample-hypothesis-node.md): one Obsidian hypothesis node with YAML frontmatter and `[[wiki-links]]`.
 
-## Core Kit vs. Pro Bundle
-
-| | Core Kit ($39) | Pro Bundle ($79) |
-|---|---|---|
-| Swarm engine (Python source, all five role prompts) | Yes | Yes |
-| QUICKSTART.md and full README | Yes | Yes |
-| Single-buyer license | Yes | Yes |
-| Obsidian starter vault (HOME dashboard + note template) | Yes | Yes |
-| Schedulers (macOS launchd template + installer, cron example) | Yes | Yes |
-| Unit test suite | Yes | Yes |
-| Domain pack: 05 Personal Workflow (Deep-Work & Focus Blocks) | Yes | Yes |
-| Domain pack: 01 Indie Product, Positioning & Pricing Validation | No | Yes |
-| Domain pack: 02 Digital Product & Etsy Listing Optimization | No | Yes |
-| Domain pack: 03 Local Service Business SEO & Lead Conversion | No | Yes |
-| Domain pack: 04 Newsletter & Content Distribution Growth | No | Yes |
-| v2.0 telemetry adapter, MCP server, and root-cause investigator | No | Yes |
-| v2.1 GitHub Actions CI Auto-Triager and workflow template | No | Yes |
-| v2.1 revert proof, flaky gate, dependency-drift probe, incident memory, `pyproject.toml` | No | Yes |
-| v2.1 pallets/click #2939 benchmark walkthrough | No | Yes |
-| v2.2 locked proof criteria, Obsidian note preservation, read-only vault import, stalled-lead reporting | No | Yes |
-| Domain packs included | 1 | 5 |
-
-**[Get Core Kit ($39) or Pro Bundle ($79) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
-
 ## Who it's for
 
 - Developers using Cursor, Claude Code, or other MCP clients who want root causes proven with evidence.
@@ -347,3 +353,28 @@ This repo is a showcase of the product and its output. The full source, prompts,
 ## Get the kit
 
 **[Local-First Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
+
+## Related tools
+
+| Tool | What it does |
+| --- | --- |
+| [PerfBisect](https://github.com/jmeitz-claw/perf-bisect) | Find the commit that made code slower. [Store page](https://meitzcraft7.gumroad.com/l/twbzdv). |
+| [EvalDiff](https://github.com/jmeitz-claw/eval-diff) | Compare agent behavior before and after a model or prompt change. [Store page](https://meitzcraft7.gumroad.com/l/sazloi). |
+| [MergeLease](https://github.com/jmeitz-claw/merge-lease) | Coordinate parallel coding agents across Git worktrees. [Store page](https://meitzcraft7.gumroad.com/l/kzzui). |
+
+<details>
+<summary>More tools from the same developer</summary>
+
+- [Agent CI Suite v2](https://github.com/jmeitz-claw/agent-ci): Run MCP tool, replay, and loop checks together on each pull request. [Store page](https://meitzcraft7.gumroad.com/l/fbftpk).
+- [MCPLock](https://github.com/jmeitz-claw/mcp-lock): Detect changed or suspicious tools used by AI agents. [Store page](https://meitzcraft7.gumroad.com/l/mjtrsw).
+- [LoopLedger](https://github.com/jmeitz-claw/loop-ledger): Find repeated work and wasted tokens in agent runs. [Store page](https://meitzcraft7.gumroad.com/l/kjlksu).
+- [TraceReplay](https://github.com/jmeitz-claw/trace-replay): Replay recorded agent runs offline and compare behavior. [Store page](https://meitzcraft7.gumroad.com/l/pqxldu).
+- [SpliceLab](https://github.com/jmeitz-claw/splice-lab): Merge model weights, layers, and LoRA adapters offline. [Store page](https://meitzcraft7.gumroad.com/l/sxjmqq).
+- [ToolGate](https://github.com/jmeitz-claw/tool-gate): Enforce permissions, spending limits, and secret redaction during tool calls. [Store page](https://meitzcraft7.gumroad.com/l/dgshdi).
+- [ContextShield](https://github.com/jmeitz-claw/context-shield): Remove hidden instructions and secrets from text before an agent reads it. [Store page](https://meitzcraft7.gumroad.com/l/ykcrdj).
+
+</details>
+
+## License
+
+Proprietary. Buyers receive a single-buyer license under the LICENSE.txt included in the download. You may use the hypotheses and reports you create commercially, but you may not resell or redistribute the kit.
