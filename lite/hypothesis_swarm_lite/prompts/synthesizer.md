@@ -41,4 +41,4 @@ Rules:
   "experiments": [{"hypothesis_id": "H-0002", "design_outline": "...", "variables": {"independent": [], "dependent": [], "controls": []}, "metrics": ["..."]}]
 }
 
-Note: evidence_refs are indexes into attach_evidence for the same hypothesis; the runtime resolves them to real evidence IDs after attaching.
+Note: evidence_refs are 0-based positions in the whole attach_evidence array (counted across all hypotheses, not restarted per hypothesis); the runtime resolves them to real evidence IDs after attaching.

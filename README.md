@@ -17,7 +17,7 @@ pip install hypothesis-swarm
 hypothesis-swarm demo
 ```
 
-Its source is in the [lite/](lite/) folder of this repository.
+Its source is in the [lite/](lite/) folder of this repository. The current version is Lite 2.4.1, a robustness and performance patch that adds `harvest --json`; see the [Lite README](lite/README.md).
 
 ## Quick start
 

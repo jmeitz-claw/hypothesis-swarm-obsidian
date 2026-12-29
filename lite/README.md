@@ -29,3 +29,29 @@ hypothesis-swarm harvest --print
 The paid edition adds the MCP server, the telemetry adapter, root-cause investigation with git bisect, CI auto-triage, Proof Gate, incident memory and four more domain packs: [Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn).
 
 Source and docs: [https://github.com/jmeitz-claw/hypothesis-swarm-obsidian](https://github.com/jmeitz-claw/hypothesis-swarm-obsidian)
+
+## Machine-readable harvest for agents and CI
+
+`harvest --json` prints the ranked harvest as JSON on stdout (the same content as `data/harvest.json`):
+ranked hypotheses with confidence, status, the full confidence trail and the evidence IDs behind each
+change, evidence summaries with sources, provenance warnings, open gaps and stalled leads. Use it from
+scripts, CI jobs, or coding agents (Claude Code, Cursor) that need to read results without parsing Markdown.
+
+```bash
+hypothesis-swarm --root ./my-runtime seed
+hypothesis-swarm --root ./my-runtime harvest --json --limit 5
+```
+
+## v2.4.1 (robustness patch, 2026-12-29)
+
+Clean errors instead of tracebacks for malformed seeds, configs and graph files; `--cycles` capped and `--interval` validated; broken symlinks and a runtime inside the vault no longer break vault import; user `.md` files in `data/nodes` kept; a runtime lock for concurrent runs; confidence updates cite all referenced evidence; non-UTF-8 notes and read-only folders handled; faster saves. New: `harvest --json`.
+
+## Concurrent runs and the runtime lock
+
+Writers on one runtime (CLI commands, and in Pro the MCP server) take a lock on `data/.lock`, so overlapping runs wait instead of overwriting each other. A command waits up to 120 seconds for the lock, then exits with a clean error. Change the wait with the global `--lock-timeout SECONDS` option (before the command) or the `HSWARM_LOCK_TIMEOUT` environment variable; `0` fails immediately if the runtime is busy. If a writer is killed mid-save, the OS releases the lock, and temporary `.tmp-*.part` files it left behind are removed by a later save once they are more than 10 minutes old.
+
+## History archive
+
+When a saved graph has more than 200 entries in `critiques`, `exploration_log` or `rejections`, the runtime keeps the newest 100 entries of that collection in `data/graph.json` and appends the older ones to `data/history_archive.jsonl`. Each archive line contains a `collection` and its original `entry`. `GraphStore.history(collection)` returns the complete chronological history. Archived critiques, including blocking ones, still count, and confidence updates can still cite them.
+
+Nodes and their complete `evidence_trail` stay in `data/graph.json`, so confidence history and evidence provenance remain together. Include `data/history_archive.jsonl` when backing up or moving a runtime. Reseeding with `seed --force` starts a new history; earlier archive lines remain in the file but are no longer read as part of the new graph.

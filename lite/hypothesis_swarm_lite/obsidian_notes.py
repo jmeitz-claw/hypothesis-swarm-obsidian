@@ -449,6 +449,16 @@ def iter_markdown_files(folder: str) -> List[str]:
     return found
 
 
+def _utf8_safe(s: str) -> str:
+    """File names on Linux may hold bytes that are not valid UTF-8 (shown as surrogates).
+    Replace those so paths and titles can be stored as JSON/Markdown without failing the import."""
+    try:
+        s.encode("utf-8")
+        return s
+    except UnicodeEncodeError:
+        return s.encode("utf-8", "replace").decode("utf-8")
+
+
 def describe_note(path: str, folder: str) -> Dict[str, Any]:
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -495,14 +505,14 @@ def describe_note(path: str, folder: str) -> Dict[str, Any]:
             hyp_ids.append(mm.group(1))
     direction = fm.get("direction") if fm.get("direction") in ("supports", "contradicts", "mixed") else "mixed"
     return {
-        "path": os.path.abspath(path),
-        "relative_path": os.path.relpath(path, folder).replace(os.sep, "/"),
+        "path": _utf8_safe(os.path.abspath(path)),
+        "relative_path": _utf8_safe(os.path.relpath(path, folder).replace(os.sep, "/")),
         "sha256": hashlib.sha256(raw).hexdigest(),
         "mtime": mtime.isoformat(),
-        "title": title,
+        "title": _utf8_safe(title),
         "headings": headings,
         "wikilinks": links,
-        "summary": summary or title,
+        "summary": _utf8_safe(summary or title),
         "excerpt": excerpt,
         "tags": list(tags) if isinstance(tags, list) else [],
         "hypothesis_ids": hyp_ids,

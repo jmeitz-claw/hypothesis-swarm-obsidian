@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hypothesis-swarm"
-version = "2.4.0"
+version = "2.4.1"
 description = "Free local-first offline five-role hypothesis swarm with confidence, evidence provenance and a ranked harvest (Hypothesis Swarm Lite)."
 readme = "README.md"
 requires-python = ">=3.9"

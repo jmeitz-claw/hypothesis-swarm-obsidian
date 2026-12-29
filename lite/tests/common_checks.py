@@ -77,11 +77,11 @@ class LiteChecks:
                 continue
             if len(parts) == 1 and parts[0].endswith(".py"):
                 tops.add(parts[0])  # top-level module in a wheel
-            if len(parts) >= 2 and parts[0].endswith(tuple("-" + v for v in ("2.0.0", "1.0.0", "1.1.0", "2.4.0"))) and parts[1].endswith(".py"):
+            if len(parts) >= 2 and parts[0].endswith(tuple("-" + v for v in ("2.0.0", "1.0.0", "1.1.0", "2.4.0", "2.4.1"))) and parts[1].endswith(".py"):
                 tops.add(parts[1])  # top-level module in an sdist
         self.assertEqual(tops, set(), names)
         pkgs = {n.split("/")[0] for n in names if "/" in n and not n.split("/")[0].endswith((".dist-info", ".egg-info"))}
-        pkgs = {x for x in pkgs if not any(x.endswith(v) for v in ("-2.0.0", "-1.0.0", "-1.1.0", "-2.4.0")) and x != "tests"}
+        pkgs = {x for x in pkgs if not any(x.endswith(v) for v in ("-2.0.0", "-1.0.0", "-1.1.0", "-2.4.0", "-2.4.1")) and x != "tests"}
         self.assertEqual(pkgs, {self.package}, names)
 
 

@@ -19,7 +19,7 @@ import urllib.request
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import prompts
-from .graph_store import proof_criteria_gate,  GraphStore, NoveltyRejected, _stem, features, jaccard, tokenize
+from .graph_store import proof_criteria_gate,  GraphStore, NoveltyRejected, _stem, features, jaccard, tokenize, _atomic_write
 from .harvest import write_harvest
 from .schema import EDGE_TYPES, clamp, now_iso
 
@@ -686,7 +686,11 @@ def select_target(store: GraphStore, cycle: int) -> Dict[str, Any]:
     # semantic diversity: penalize candidates that are similar (per the active index)
     # to items explored in the last cooldown window.
     recent_texts = []
-    for r in store.state.get("exploration_log", []):
+    exploration = store.state.get("exploration_log", [])
+    if store.state.get("history_archive") is not None and (
+            not exploration or cycle - int(exploration[0]["cycle"]) <= max(1, cooldown)):
+        exploration = store.history("exploration_log")
+    for r in exploration:
         if cycle - int(r["cycle"]) <= max(1, cooldown):
             n = store.state["nodes"].get(r["node_id"])
             if n:
@@ -808,8 +812,21 @@ class Swarm:
 
     def _log(self, msg: str) -> None:
         os.makedirs(self.store.data_dir, exist_ok=True)
-        with open(self.trace_path, "a", encoding="utf-8") as fh:
-            fh.write(msg + "\n")
+        # append-only log; if a write fails partway, remove the partial line
+        data = (msg + "\n").encode("utf-8")
+        with open(self.trace_path, "a+b") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            try:
+                fh.write(data)
+                fh.flush()
+            except BaseException:
+                try:
+                    fh.truncate(size)
+                    fh.flush()
+                except OSError:
+                    pass
+                raise
 
     def _scout_with_external(self, s_in: Dict[str, Any]) -> Dict[str, Any]:
         """Run the Evidence Scout, then merge external search items so the per-hypothesis
@@ -840,6 +857,10 @@ class Swarm:
         return prompts.render(role, prompts.template_variables(self.store.config))
 
     def run_cycle(self) -> Dict[str, Any]:
+        with self.store.deferred_saves():
+            return self._run_cycle()
+
+    def _run_cycle(self) -> Dict[str, Any]:
         st = self.store
         self.proof_guard_log = []
         st.sync_from_markdown()  # read user-written proof criteria before the loop looks for evidence
@@ -1058,6 +1079,7 @@ class Swarm:
         crit_ids = {c["id"] for c in critiques}
         attached: Dict[str, List[str]] = {}
         attached_log = []
+        ref_index: Dict[int, Tuple[str, str]] = {}  # position in attach_evidence -> (evidence id, hypothesis id)
         for i, a in enumerate(y.get("attach_evidence", []) or []):
             hid = a.get("hypothesis_id")
             if hid not in valid or a.get("direction") not in ("supports", "contradicts", "mixed"):
@@ -1072,6 +1094,7 @@ class Swarm:
             attached.setdefault(hid, [])
             if ev["id"] not in attached[hid]:
                 attached[hid].append(ev["id"])
+            ref_index[i] = (ev["id"], hid)
             rec = {"evidence_id": ev["id"], "hypothesis_id": hid, "direction": ev["direction"],
                    "strength": ev["strength"], "source": ev["source"]}
             pw = list(ev.get("provenance_warnings") or [])
@@ -1086,10 +1109,22 @@ class Swarm:
                 continue
             ids = attached.get(hid, [])
             refs = u.get("evidence_refs")
-            ev_ids = [ids[r - (0 if min([x for x in refs] or [0]) == 0 else 0)] for r in refs
-                      if isinstance(r, int) and 0 <= r < len(ids)] if isinstance(refs, list) else ids
+            # evidence_refs are positions in the synthesizer's attach_evidence list (global across
+            # hypotheses). Resolve them through the attach order, and only keep evidence that
+            # belongs to this hypothesis, so provenance never drops or borrows items.
+            ev_ids = []
+            if isinstance(refs, list):
+                for r in refs:
+                    if isinstance(r, bool) or not isinstance(r, int):
+                        continue
+                    hit = ref_index.get(r)
+                    if hit and hit[1] == hid and hit[0] not in ev_ids:
+                        ev_ids.append(hit[0])
             if not ev_ids:
-                ev_ids = [e for e in (u.get("evidence_ids") or []) if e in st.state["nodes"]] or ids
+                explicit = [e for e in (u.get("evidence_ids") or []) if isinstance(e, str)
+                            and st.state["nodes"].get(e, {}).get("type") == "evidence"
+                            and hid in st.state["nodes"][e].get("hypothesis_ids", [])]
+                ev_ids = explicit or ids
             cids = [c for c in (u.get("critique_ids") or []) if c in crit_ids]
             if not cids:
                 cids = [c["id"] for c in critiques if c["hypothesis_id"] == hid]
@@ -1200,13 +1235,11 @@ class Swarm:
             self._log("[backend] %s -> backend_used=%s" % (role, used))
         os.makedirs(self.cycles_dir, exist_ok=True)
         path = os.path.join(self.cycles_dir, "cycle-%04d.json" % trace["cycle"])
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(trace, fh, indent=2, ensure_ascii=False)
+        _atomic_write(path, json.dumps(trace, indent=2, ensure_ascii=False))
         harvest = write_harvest(self.store)
         trace["harvest_top"] = [{"rank": h["rank"], "id": h["id"], "confidence": h["confidence"]}
                                 for h in harvest["hypotheses"][:5]]
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(trace, fh, indent=2, ensure_ascii=False)
+        _atomic_write(path, json.dumps(trace, indent=2, ensure_ascii=False))
         self._log("=== cycle %d end; harvest top: %s ===" % (trace["cycle"], trace["harvest_top"]))
         return trace
 

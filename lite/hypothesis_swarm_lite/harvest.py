@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from .graph_store import _atomic_write  # noqa: E402
 from typing import Any, Dict, List
 
 STATUS_ORDER = {"supported": 0, "open": 1, "weakened": 2, "blocked": 3}
@@ -64,7 +65,7 @@ def progress_assessment(store, h: Dict[str, Any], today=None) -> Dict[str, Any]:
         if isinstance(c, int):
             last_ev_cycle = c if last_ev_cycle is None else max(last_ev_cycle, c)
     created_cycle = None
-    for t in h.get("evidence_trail", []) or []:
+    for t in store.full_evidence_trail(h["id"]) or []:
         if t.get("previous") is None and isinstance(t.get("cycle"), int):
             created_cycle = t["cycle"]
             break
@@ -154,8 +155,8 @@ def build_harvest(store, limit: int = 10, include_blocked: bool = False) -> Dict
             "confidence": round(float(h["confidence"]), 4),
             "priority_score": round(float(h.get("priority_score", 0)), 4),
             "priority_breakdown": h.get("priority_breakdown", {}),
-            "confidence_trail_summary": _trail_summary(h.get("evidence_trail", [])),
-            "confidence_trail": h.get("evidence_trail", []),
+            "confidence_trail_summary": _trail_summary(store.full_evidence_trail(h["id"])),
+            "confidence_trail": store.full_evidence_trail(h["id"]),
             "evidence_summary": {
                 "supporting": len(sup), "contradicting": len(con), "mixed": len(mix),
                 "supporting_items": [_ev_item(e) for e in sup],
@@ -251,8 +252,7 @@ def harvest_markdown(hv: Dict[str, Any]) -> str:
 
 def write_harvest(store, limit: int = 10) -> Dict[str, Any]:
     hv = build_harvest(store, limit=limit)
-    with open(os.path.join(store.data_dir, "harvest.json"), "w", encoding="utf-8") as fh:
-        json.dump(hv, fh, indent=2, ensure_ascii=False)
-    with open(os.path.join(store.data_dir, "harvest.md"), "w", encoding="utf-8") as fh:
-        fh.write(harvest_markdown(hv))
+    # atomic: a crash or disk-full mid-write must not leave a truncated harvest.json / harvest.md
+    _atomic_write(os.path.join(store.data_dir, "harvest.json"), json.dumps(hv, indent=2, ensure_ascii=False))
+    _atomic_write(os.path.join(store.data_dir, "harvest.md"), harvest_markdown(hv))
     return hv
