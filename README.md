@@ -2,7 +2,7 @@
 
 **Hypothesis Swarm tests ideas on your own computer and saves ranked results, with confidence scores and evidence, as notes you can open in Obsidian.**
 
-**[Get Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**: Core Kit v1.0 for $19, or Pro Bundle v2.4 for $49. This GitHub repository contains documentation and sample output; the engine is in the paid download.
+**[Get Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**: Core Kit v1.0 for $19, or Pro Bundle v2.4 for $49. This GitHub repository contains documentation, sample output, and the source of the free Lite edition in [lite/](lite/); the Core Kit and Pro Bundle engines are in the paid download.
 
 The Pro Bundle also checks AI-authored pull requests and finds the commit responsible for a failing test.
 
@@ -217,9 +217,9 @@ Results are written as plain Markdown and JSON that open directly in Obsidian.
 - **Anti-thrash controls.** Novelty checks, cooldowns, and semantic diversity keep the loop from circling the same idea.
 - **Offline or local Ollama.** Runs fully offline with a built-in rule engine, or with a local Ollama model such as `qwen2.5-coder:14b`. No subscriptions, no API keys, no per-token costs.
 - **Zero dependencies.** Python 3.9+ standard library only. No pip installs.
-- **Autonomous scheduling.** Optional macOS launchd and cron templates run cycles on a timer.
-- **CI-ready (v2.1).** Drop-in GitHub Actions workflow that triages failing pull requests and keeps exactly one root-cause comment per PR.
-- **Agent-ready (v2.0).** MCP tools for Cursor and Claude Code, with test execution and bisect disabled until you start the server with `--allow-test-probes`.
+- **Autonomous scheduling (Core Kit and Pro Bundle).** Optional macOS launchd and cron templates run cycles on a timer.
+- **CI-ready (Pro Bundle, v2.1).** Drop-in GitHub Actions workflow that triages failing pull requests and keeps exactly one root-cause comment per PR.
+- **Agent-ready (Pro Bundle, v2.0).** MCP tools for Cursor and Claude Code, with test execution and bisect disabled until you start the server with `--allow-test-probes`.
 
 ## Developer quickstart (Pro Bundle v2.4)
 
@@ -358,8 +358,8 @@ No. It is a tracked belief score from 0.05 to 0.95 that moves with evidence and 
 **Can I use the output commercially?**
 Yes. You own the hypotheses and harvests you create, including for client work. You may not resell or redistribute the kit itself.
 
-**Why isn't the source code in this repository?**
-This repo is a showcase of the product and its output. The full source, prompts, and domain packs ship in the Gumroad download.
+**Where is the source code?**
+The free Lite edition's source is in [lite/](lite/). The Core Kit and Pro Bundle source, prompts, and domain packs ship in the Gumroad download.
 
 ## Get the kit
 
@@ -388,4 +388,4 @@ This repo is a showcase of the product and its output. The full source, prompts,
 
 ## License
 
-Proprietary. Buyers receive a single-buyer license under the LICENSE.txt included in the download. You may use the hypotheses and reports you create commercially, but you may not resell or redistribute the kit.
+The free Lite edition in [lite/](lite/) is MIT licensed; see [lite/LICENSE](lite/LICENSE). The Core Kit and Pro Bundle are proprietary. Buyers receive a single-buyer license under the LICENSE.txt included in the download. You may use the hypotheses and reports you create commercially, but you may not resell or redistribute the kit.
