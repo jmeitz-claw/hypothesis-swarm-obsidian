@@ -2,7 +2,7 @@
 
 **Hypothesis Swarm tests ideas on your own computer and saves ranked results, with confidence scores and evidence, as notes you can open in Obsidian.**
 
-**[Get Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**: Core Kit v1.0 for $39, or Pro Bundle v2.4 for $79. This GitHub repository contains documentation and sample output; the engine is in the paid download.
+**[Get Hypothesis Swarm on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**: Core Kit v1.0 for $19, or Pro Bundle v2.4 for $49. This GitHub repository contains documentation and sample output; the engine is in the paid download.
 
 The Pro Bundle also checks AI-authored pull requests and finds the commit responsible for a failing test.
 
@@ -39,7 +39,7 @@ In the Pro benchmark on pallets/click, the Proof Gate passed 6/6 clean pull requ
 
 ## Core Kit vs. Pro Bundle
 
-| | Core Kit ($39, v1.0) | Pro Bundle ($79, v2.4) |
+| | Core Kit ($19, v1.0) | Pro Bundle ($49, v2.4) |
 |---|---|---|
 | Swarm engine (Python source, all five role prompts) | Yes | Yes |
 | QUICKSTART.md and full README | Yes | Yes |
@@ -63,7 +63,7 @@ In the Pro benchmark on pallets/click, the Proof Gate passed 6/6 clean pull requ
 
 Core Kit remains at v1.0.
 
-**[Get Core Kit ($39) or Pro Bundle ($79) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
+**[Get Core Kit ($19) or Pro Bundle ($49) on Gumroad](https://meitzcraft7.gumroad.com/l/zsbrgn)**
 
 ## What's new in v2.4: your own proof line, shown beside the swarm's suggested test
 
