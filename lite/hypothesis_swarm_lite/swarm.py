@@ -19,7 +19,7 @@ import urllib.request
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import prompts
-from .graph_store import proof_criteria_gate,  GraphStore, NoveltyRejected, _stem, features, jaccard, tokenize, _atomic_write
+from .graph_store import GraphStore, NoveltyRejected, _stem, features, jaccard, tokenize, _atomic_write
 from .harvest import write_harvest
 from .schema import EDGE_TYPES, clamp, now_iso
 
@@ -765,9 +765,6 @@ def canonical_hypothesis_status(store: GraphStore, hypothesis_id: str) -> Dict[s
         status, why = "blocked", "blocking critique(s) " + ", ".join(blocking)
     elif conf >= sup_th and sup > con:
         status, why = "supported", "confidence %.2f >= %.2f and supporting > contradicting" % (conf, sup_th)
-        gate = proof_criteria_gate(store, hypothesis_id)
-        if not gate["ok"]:
-            status, why = "open", "pre-commitment gate: " + gate["reason"]
     elif conf <= weak_th or con > sup:
         status, why = "weakened", "confidence %.2f <= %.2f or contradicting > supporting" % (conf, weak_th)
     else:

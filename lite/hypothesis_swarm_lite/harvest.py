@@ -51,14 +51,12 @@ def _linked_gaps(store, h: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def progress_assessment(store, h: Dict[str, Any], today=None) -> Dict[str, Any]:
     """Explain whether a hypothesis is stalled / lacks evidence and what would unlock it."""
-    from .graph_store import proof_criteria_gate
     from .obsidian_notes import review_status
     ev = store.evidence_for(h["id"])
     grounded_sup = [e for e in ev if e.get("direction") == "supports" and _grounded(e)]
     cycle = int(store.cycle)
-    pc = str(h.get("proof_criteria") or "")
-    locked = bool(h.get("proof_criteria_locked", False)) and bool(pc)
-    gate = proof_criteria_gate(store, h["id"])
+    # Lite: pre-committed proof criteria (set-proof / Proof Gate) are paid-only. Stored values
+    # from older or paid graphs are not reported and never gate progress here.
     last_ev_cycle = None
     for e in ev:
         c = (e.get("provenance") or {}).get("attached_cycle")
@@ -80,9 +78,6 @@ def progress_assessment(store, h: Dict[str, Any], today=None) -> Dict[str, Any]:
         insufficient = True
         reasons.append("no grounded supporting evidence" if not any(e.get("direction") == "supports" for e in ev)
                        else "supporting evidence is ungrounded (provenance warnings or no stored excerpt)")
-    if locked and not gate["ok"]:
-        insufficient = True
-        reasons.append(gate["reason"])
     stalled = False
     if h["status"] != "supported":
         idle_since = last_ev_cycle if last_ev_cycle is not None else created_cycle
@@ -103,16 +98,13 @@ def progress_assessment(store, h: Dict[str, Any], today=None) -> Dict[str, Any]:
         reasons.append("review_by %s is overdue" % rb)
     missing = ""
     if stalled or insufficient:
-        if locked and not gate["ok"]:
-            missing = "Grounded supporting evidence that addresses the locked proof criteria: %s" % pc
+        gaps = [g for g in _linked_gaps(store, h) if g.get("status") == "open"] or _linked_gaps(store, h)
+        if gaps:
+            missing = "Evidence answering linked gap %s: %s" % (gaps[0]["id"], gaps[0].get("question", ""))
+        elif h.get("suggested_test"):
+            missing = "Result of the suggested next test: %s" % h["suggested_test"]
         else:
-            gaps = [g for g in _linked_gaps(store, h) if g.get("status") == "open"] or _linked_gaps(store, h)
-            if gaps:
-                missing = "Evidence answering linked gap %s: %s" % (gaps[0]["id"], gaps[0].get("question", ""))
-            elif h.get("suggested_test"):
-                missing = "Result of the suggested next test: %s" % h["suggested_test"]
-            else:
-                missing = "A grounded observation or measurement that bears on this hypothesis."
+            missing = "A grounded observation or measurement that bears on this hypothesis."
     flags = []
     if stalled:
         flags.append("stalled")
@@ -124,11 +116,10 @@ def progress_assessment(store, h: Dict[str, Any], today=None) -> Dict[str, Any]:
         "progress_flags": flags,
         "stall_reason": "; ".join(dict.fromkeys(reasons)) if (stalled or insufficient) else "",
         "missing_artifact": missing,
-        "proof_criteria": pc,
-        "proof_criteria_locked": bool(h.get("proof_criteria_locked", False)),
-        "proof_criteria_badge": ("locked" if locked else ("unlocked" if pc else "none")),
-        "proof_criteria_gate": {"passed": gate["ok"], "reason": gate["reason"],
-                                "evidence_ids": gate.get("evidence_ids", [])} if gate.get("applies") else None,
+        "proof_criteria": "",
+        "proof_criteria_locked": False,
+        "proof_criteria_badge": "none",
+        "proof_criteria_gate": None,
         "review_by": rb,
         "review_status": rb_state,
     }

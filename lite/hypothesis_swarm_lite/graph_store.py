@@ -462,55 +462,6 @@ def node_to_markdown(n: Dict[str, Any], edges: List[Dict[str, Any]],
 
 
 
-def proof_criteria_gate(store: "GraphStore", hypothesis_id: str) -> Dict[str, Any]:
-    """Runtime pre-commitment gate.
-
-    A hypothesis whose proof_criteria is locked may be 'supported' only when at least one
-    supporting evidence item is grounded (has a stored excerpt or title and no provenance
-    warnings) and explicitly addresses the criterion (provenance flag
-    addresses_proof_criteria, an explicit proof_criteria_met marker, or lexical overlap
-    with the criterion text). Unlocked / empty criteria always pass.
-    """
-    h = store.get(hypothesis_id)
-    crit = str(h.get("proof_criteria") or "").strip()
-    if not h.get("proof_criteria_locked") or not crit:
-        return {"ok": True, "applies": False, "reason": "", "evidence_ids": []}
-    supporting = [e for e in store.evidence_for(hypothesis_id) if e.get("direction") == "supports"]
-    if not supporting:
-        return {"ok": False, "applies": True, "evidence_ids": [],
-                "reason": "locked proof criteria not yet met: no supporting evidence attached"}
-    grounded = []
-    for e in supporting:
-        prov = e.get("provenance") or {}
-        has_src = bool(str(prov.get("excerpt") or "").strip() or str(prov.get("title") or "").strip())
-        if has_src and not e.get("provenance_warnings"):
-            grounded.append(e)
-    if not grounded:
-        return {"ok": False, "applies": True, "evidence_ids": [],
-                "reason": "locked proof criteria not yet met: supporting evidence is missing or ungrounded (%s)"
-                          % ", ".join(e["id"] for e in supporting)}
-    crit_feats = features(crit)
-    matched = []
-    for e in grounded:
-        prov = e.get("provenance") or {}
-        if prov.get("addresses_proof_criteria") is True or prov.get("proof_criteria_met") is True:
-            matched.append(e["id"])
-            continue
-        text = " ".join([str(e.get("summary") or ""), str(prov.get("excerpt") or ""), str(prov.get("title") or "")])
-        if crit.lower() in text.lower():
-            matched.append(e["id"])
-            continue
-        shared = crit_feats & features(text)
-        need = 1 if len(crit_feats) <= 3 else 2
-        if crit_feats and len(shared) >= need and len(shared) >= 0.3 * len(crit_feats):
-            matched.append(e["id"])
-    if not matched:
-        return {"ok": False, "applies": True, "evidence_ids": [],
-                "reason": "locked proof criteria not yet met: grounded supporting evidence (%s) does not address the criterion"
-                          % ", ".join(e["id"] for e in grounded)}
-    return {"ok": True, "applies": True, "evidence_ids": matched,
-            "reason": "locked proof criteria addressed by grounded supporting evidence " + ", ".join(matched)}
-
 # ------------------------------------------------------------ graph store ---
 
 def _validate_graph_state(state: Any, path: str) -> None:
@@ -984,15 +935,13 @@ class GraphStore:
             "reason": "initial prior at proposal", "evidence_ids": [], "critique_ids": [],
             "actor": "proposer",
         })
-        pc = str(proof_criteria or "").strip()
         rb, rb_err = normalize_review_by(review_by)
         if rb_err:
             raise SchemaError(rb_err)
-        h.proof_criteria = pc
-        # a user-supplied criterion is a pre-commitment: locked unless explicitly unlocked
-        h.proof_criteria_locked = bool(pc) if proof_criteria_locked is None else bool(proof_criteria_locked)
-        if not pc:
-            h.proof_criteria_locked = False
+        # Lite: pre-committed proof criteria are paid-only; the proof_criteria /
+        # proof_criteria_locked arguments are accepted for call compatibility and ignored.
+        h.proof_criteria = ""
+        h.proof_criteria_locked = False
         h.review_by = rb
         h.validate()
         self.state["nodes"][hid] = to_dict(h)
@@ -1078,13 +1027,6 @@ class GraphStore:
         allowed = STATUS_BY_TYPE.get(n.get("type"), ())
         if new_status not in allowed:
             raise SchemaError("status %r not allowed for %s (allowed: %s)" % (new_status, n.get("type"), allowed))
-        if n.get("type") == "hypothesis" and new_status == "supported" and n.get("status") != "supported":
-            gate = proof_criteria_gate(self, node_id)
-            if not gate["ok"]:
-                self._audit_proof(n, "status_gate_blocked", "promotion to supported refused: " + gate["reason"],
-                                  actor="runtime")
-                self.save()
-                return n
         if n.get("status") != new_status:
             n.setdefault("status_history", []).append({
                 "at": now_iso(), "cycle": self.cycle, "from": n.get("status"), "to": new_status, "reason": reason})
@@ -1191,47 +1133,6 @@ class GraphStore:
         h.setdefault("proof_criteria_audit", []).append(rec)
         return rec
 
-    def set_proof_criteria(self, hypothesis_id: str, proof_criteria: Optional[str] = None,
-                           review_by: Optional[str] = None, locked: Optional[bool] = None,
-                           actor: str = "user") -> Dict[str, Any]:
-        """User-facing update of the pre-committed proof criterion and/or review date.
-
-        Supplying a non-empty proof_criteria locks it unless locked=False is passed explicitly.
-        Passing proof_criteria="" clears it (and unlocks). locked=False unlocks without changing text.
-        """
-        h = self.get(hypothesis_id)
-        if h.get("type") != "hypothesis":
-            raise GraphError("%s is not a hypothesis" % hypothesis_id)
-        if review_by is not None:
-            rb, err = normalize_review_by(review_by)
-            if err:
-                raise SchemaError(err)
-            if rb != str(h.get("review_by") or ""):
-                self._audit_proof(h, "review_by_set", "review_by %r -> %r" % (h.get("review_by") or "", rb), actor)
-            h["review_by"] = rb
-        if proof_criteria is not None:
-            pc = str(proof_criteria).strip()
-            old = str(h.get("proof_criteria") or "")
-            if pc != old:
-                self._audit_proof(h, "proof_criteria_set", "proof_criteria %r -> %r" % (old, pc), actor)
-            h["proof_criteria"] = pc
-            if not pc:
-                h["proof_criteria_locked"] = False
-            elif locked is None:
-                h["proof_criteria_locked"] = True
-        if locked is not None and str(h.get("proof_criteria") or ""):
-            if bool(locked) != bool(h.get("proof_criteria_locked", False)):
-                self._audit_proof(h, "lock_changed", "proof_criteria_locked -> %s" % bool(locked), actor)
-            h["proof_criteria_locked"] = bool(locked)
-        h.setdefault("proof_criteria", "")
-        h.setdefault("proof_criteria_locked", False)
-        h.setdefault("review_by", "")
-        h["updated_at"] = now_iso()
-        # refresh the mirror first so save()'s markdown sync does not read the stale note
-        # and mistake it for a user edit that undoes this change
-        self._refresh_mirror(hypothesis_id)
-        self.save()
-        return h
 
     def _refresh_mirror(self, node_id: str) -> None:
         path = os.path.join(self.nodes_dir, node_id + ".md")
@@ -1348,30 +1249,8 @@ class GraphStore:
             for err in edits.get("errors", []):
                 self._audit_proof(h, "markdown_edit_rejected", err, actor="user:markdown")
                 changes.append({"id": hid, "error": err})
-            if "proof_criteria" in edits:
-                pc = edits["proof_criteria"]
-                old = str(h.get("proof_criteria") or "")
-                h["proof_criteria"] = pc
-                if not pc:
-                    h["proof_criteria_locked"] = False
-                elif "proof_criteria_locked" in edits:
-                    h["proof_criteria_locked"] = bool(edits["proof_criteria_locked"])
-                else:
-                    # user wrote or rewrote a criterion without touching the lock flag: lock by default
-                    h["proof_criteria_locked"] = True
-                self._audit_proof(h, "proof_criteria_from_markdown", "proof_criteria %r -> %r" % (old, pc),
-                                  actor="user:markdown")
-                changes.append({"id": hid, "proof_criteria": pc})
-            if "proof_criteria_locked" in edits and "proof_criteria" not in edits:
-                want = bool(edits["proof_criteria_locked"])
-                if want and not str(h.get("proof_criteria") or ""):
-                    want = False
-                h["proof_criteria_locked"] = want
-                self._audit_proof(h, "lock_from_markdown", "proof_criteria_locked -> %s" % want, actor="user:markdown")
-                changes.append({"id": hid, "proof_criteria_locked": want})
-            elif "proof_criteria_locked" in edits and edits["proof_criteria_locked"] is False:
-                h["proof_criteria_locked"] = False
-                self._audit_proof(h, "lock_from_markdown", "proof_criteria_locked -> False", actor="user:markdown")
+            # Lite: pre-committed proof criteria (set-proof / Proof Gate) are paid-only;
+            # proof_criteria and proof_criteria_locked edits in notes are not applied.
             if "review_by" in edits:
                 self._audit_proof(h, "review_by_from_markdown", "review_by %r -> %r" % (
                     h.get("review_by") or "", edits["review_by"]), actor="user:markdown")

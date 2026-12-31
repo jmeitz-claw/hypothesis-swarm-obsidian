@@ -44,6 +44,9 @@ hypothesis-swarm --root ./my-runtime harvest --json --limit 5
 
 ## v2.4.1 (robustness patch, 2026-12-29)
 
+- Free edition: removed the pre-committed proof criteria setter and the proof-criteria gate (paid Proof Gate / `set-proof`). Lite ignores proof criteria in seeds, proposals and note edits, and stored criteria never change a hypothesis status or the harvest.
+
+
 Clean errors instead of tracebacks for malformed seeds, configs and graph files; `--cycles` capped and `--interval` validated; broken symlinks and a runtime inside the vault no longer break vault import; user `.md` files in `data/nodes` kept; a runtime lock for concurrent runs; confidence updates cite all referenced evidence; non-UTF-8 notes and read-only folders handled; faster saves. New: `harvest --json`.
 
 ## Concurrent runs and the runtime lock
