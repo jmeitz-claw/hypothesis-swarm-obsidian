@@ -6,6 +6,8 @@ Free and MIT licensed. Runs locally on your computer with Python 3.9+ and no dep
 
 ## Quickstart
 
+Hypothesis Swarm Lite is available on [PyPI](https://pypi.org/project/hypothesis-swarm/).
+
 ```bash
 pip install hypothesis-swarm
 hypothesis-swarm demo

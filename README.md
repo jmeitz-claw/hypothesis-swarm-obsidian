@@ -8,6 +8,8 @@ Python 3.9 or newer. Uses only the Python standard library.
 
 ## Install and try it
 
+Hypothesis Swarm Lite is available on [PyPI](https://pypi.org/project/hypothesis-swarm/).
+
 ```bash
 pip install hypothesis-swarm
 hypothesis-swarm demo
